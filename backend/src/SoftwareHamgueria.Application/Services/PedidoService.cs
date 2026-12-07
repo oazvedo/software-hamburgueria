@@ -29,8 +29,8 @@ public class PedidoService(
             ?? throw new NotFoundException("A mesa informada não existe.");
 
         var pedido = new Pedido(dto.MesaId, dto.NomeCliente.Trim());
-        var ownerToken = TokenDonoPedido.New();
-        pedido.DefinirHashTokenDono(TokenDonoPedido.Hash(ownerToken));
+        var tokenDono = TokenDonoPedido.New();
+        pedido.DefinirHashTokenDono(TokenDonoPedido.Hash(tokenDono));
         await AdicionarItensAsync(pedido, dto.Itens);
 
         // Outbox (ADR 0031): the event is staged first and saved by the same write as the order.
@@ -39,7 +39,7 @@ public class PedidoService(
         var saved = await pedidoRepository.ObterPorIdAsync(pedido.Id);
         HamgueriaTelemetry.OrdersCreated.Add(1);
         // A brand-new order always reopens the comanda, so it is never closed.
-        return ToDto(saved!, false) with { TokenDono = ownerToken };
+        return ToDto(saved!, false) with { TokenDono = tokenDono };
     }
 
     public async Task<PedidoRespostaDto> AtualizarAsync(Guid id, AtualizarPedidoDto dto, AtorPedido actor)

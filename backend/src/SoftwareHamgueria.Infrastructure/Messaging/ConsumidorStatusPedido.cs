@@ -70,7 +70,7 @@ public class ConsumidorStatusPedido : BackgroundService
         };
 
         await _channel.BasicConsumeAsync(QueueName, autoAck: false, consumer, stoppingToken);
-        _logger.LogInformation("OrderStatusConsumer started listening on queue '{Queue}'", QueueName);
+        _logger.LogInformation("ConsumidorStatusPedido started listening on queue '{Queue}'", QueueName);
 
         await Task.Delay(Timeout.Infinite, stoppingToken);
     }

@@ -7,24 +7,24 @@ import { usePedidoStore } from '@/entities/pedido'
 import { useMesas } from '@/entities/mesa'
 
 function ComandaChip() {
-  const tableId = usePedidoStore((s) => s.mesaId)
-  const customerName = usePedidoStore((s) => s.nomeCliente)
+  const mesaId = usePedidoStore((s) => s.mesaId)
+  const nomeCliente = usePedidoStore((s) => s.nomeCliente)
   const { data: mesas } = useMesas()
-  if (!tableId || !customerName.trim()) return null
+  if (!mesaId || !nomeCliente.trim()) return null
 
-  const tableName = mesas?.find((t) => t.id === tableId)?.nome
+  const nomeMesa = mesas?.find((t) => t.id === mesaId)?.nome
 
   return (
     <Link
-      to={`/comanda/${tableId}/${encodeURIComponent(customerName)}`}
+      to={`/comanda/${mesaId}/${encodeURIComponent(nomeCliente)}`}
       className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-muted-foreground/40 hover:text-foreground"
     >
       <Receipt className="size-3.5" />
-      <span className="font-medium text-foreground">{customerName}</span>
-      {tableName && (
+      <span className="font-medium text-foreground">{nomeCliente}</span>
+      {nomeMesa && (
         <>
           <span className="text-muted-foreground/60">·</span>
-          <span>{tableName}</span>
+          <span>{nomeMesa}</span>
         </>
       )}
     </Link>

@@ -9,9 +9,9 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 beforeEach(() => vi.clearAllMocks())
 
-async function close(customerName: string) {
+async function close(nomeCliente: string) {
   const { result } = renderHook(() => useFecharComanda(), { wrapper: QueryWrapper })
-  act(() => result.current.mutate({ tableId: 't1', customerName }))
+  act(() => result.current.mutate({ mesaId: 't1', nomeCliente }))
   await waitFor(() => expect(result.current.isPending).toBe(false))
   return result.current
 }

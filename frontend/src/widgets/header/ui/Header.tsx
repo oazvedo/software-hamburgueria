@@ -3,9 +3,9 @@ import { usePedidoStore } from '@/entities/pedido'
 import { ThemeToggle } from '@/shared/ui/molecules'
 
 export function Header() {
-  const tableId = usePedidoStore((s) => s.mesaId)
-  const customerName = usePedidoStore((s) => s.nomeCliente)
-  const hasComanda = Boolean(tableId && customerName.trim())
+  const mesaId = usePedidoStore((s) => s.mesaId)
+  const nomeCliente = usePedidoStore((s) => s.nomeCliente)
+  const hasComanda = Boolean(mesaId && nomeCliente.trim())
 
   const linkClass =
     'rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground'
@@ -26,17 +26,17 @@ export function Header() {
             <>
               {/* EXCEÇÃO ao ruido-scan/code-crumb: navegação em forma de caminho de terminal, identidade dev do produto (spec 006, RN-02) */}
               <Link
-                to={`/comanda/${tableId}/${encodeURIComponent(customerName)}`}
+                to={`/comanda/${mesaId}/${encodeURIComponent(nomeCliente)}`}
                 className={linkClass}
               >
                 ~/comanda
               </Link>
             </>
           )}
-          {tableId && (
+          {mesaId && (
             <>
               {/* EXCEÇÃO ao ruido-scan/code-crumb: navegação em forma de caminho de terminal, identidade dev do produto (spec 006, RN-02) */}
-              <Link to={`/comandas/${tableId}`} className={linkClass}>
+              <Link to={`/comandas/${mesaId}`} className={linkClass}>
                 ~/comandas
               </Link>
             </>

@@ -98,20 +98,20 @@ public sealed class ApiClient(HttpClient http, JsonSerializerOptions json)
     public Task<HttpResponseMessage> MudarStatusAsync(Guid pedidoId, StatusPedido status) =>
         http.PatchAsJsonAsync($"/api/pedido/{pedidoId}/status", status, json);
 
-    /// <param name="ownerToken">null = the token this client got on creation; "" = send none.</param>
-    public Task<HttpResponseMessage> AtualizarPedidoAsync(Guid pedidoId, AtualizarPedidoDto pedido, string? ownerToken = null) =>
+    /// <param name="tokenDono">null = the token this client got on creation; "" = send none.</param>
+    public Task<HttpResponseMessage> AtualizarPedidoAsync(Guid pedidoId, AtualizarPedidoDto pedido, string? tokenDono = null) =>
         http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Put, $"/api/pedido/{pedidoId}")
         {
             Content = JsonContent.Create(pedido, options: json),
-        }, pedidoId, ownerToken));
+        }, pedidoId, tokenDono));
 
-    /// <param name="ownerToken">null = the token this client got on creation; "" = send none.</param>
-    public Task<HttpResponseMessage> CancelarAsync(Guid pedidoId, string? ownerToken = null) =>
-        http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Patch, $"/api/pedido/{pedidoId}/cancelar"), pedidoId, ownerToken));
+    /// <param name="tokenDono">null = the token this client got on creation; "" = send none.</param>
+    public Task<HttpResponseMessage> CancelarAsync(Guid pedidoId, string? tokenDono = null) =>
+        http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Patch, $"/api/pedido/{pedidoId}/cancelar"), pedidoId, tokenDono));
 
-    private HttpRequestMessage WithOwner(HttpRequestMessage request, Guid pedidoId, string? ownerToken)
+    private HttpRequestMessage WithOwner(HttpRequestMessage request, Guid pedidoId, string? tokenDono)
     {
-        var token = ownerToken ?? TokenDonoDe(pedidoId);
+        var token = tokenDono ?? TokenDonoDe(pedidoId);
         if (!string.IsNullOrEmpty(token)) request.Headers.Add("X-Token-Pedido", token);
         return request;
     }

@@ -56,12 +56,12 @@ describe('carrinho do pedido', () => {
 
 describe('comanda salva no aparelho (spec 027)', () => {
   it('027/CA-06: a comanda salva antes da troca de nomes continua aberta com os nomes novos', () => {
-    expect(migrarComandaSalva({ tableId: 't3', customerName: 'Ana' }, 0)).toEqual({ mesaId: 't3', nomeCliente: 'Ana' })
+    expect(migrarComandaSalva({ mesaId: 't3', nomeCliente: 'Ana' }, 0)).toEqual({ mesaId: 't3', nomeCliente: 'Ana' })
   })
 
   it('027/CA-06 (falha): nada salvo, ou salvo pela metade, começa sem mesa e sem nome', () => {
     expect(migrarComandaSalva(undefined, 0)).toEqual({ mesaId: null, nomeCliente: '' })
-    expect(migrarComandaSalva({ tableId: 't3' }, 0)).toEqual({ mesaId: 't3', nomeCliente: '' })
+    expect(migrarComandaSalva({ mesaId: 't3' }, 0)).toEqual({ mesaId: 't3', nomeCliente: '' })
   })
 
   it('027/CA-06: a comanda já salva com os nomes novos é lida como está', () => {

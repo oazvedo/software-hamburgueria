@@ -17,13 +17,13 @@ public class QueueDownAtStartupTests
 
         // CA-02: reading and the kitchen login do not depend on the queue.
         Assert.NotEmpty(await client.ListarPratosAsync());
-        var tableId = await client.PrimeiraMesaIdAsync();
-        Assert.Empty(await client.ObterComandaAsync(tableId, customer));
+        var mesaId = await client.PrimeiraMesaIdAsync();
+        Assert.Empty(await client.ObterComandaAsync(mesaId, customer));
         await client.LoginAsAdminAsync();
         Assert.Equal(HttpStatusCode.OK, (await client.Http.GetAsync("/api/pedido")).StatusCode);
 
         // CA-03: create, update and cancel succeed with the queue down; the events wait.
-        var order = await client.CriarPedidoAsync(customer, tableId);
+        var order = await client.CriarPedidoAsync(customer, mesaId);
         Assert.Equal(HttpStatusCode.OK, (await client.ObterPedidoRespostaAsync(order.Id)).StatusCode);
         var update = new AtualizarPedidoDto([new ItemPedidoDto(order.Itens[0].PratoId, 2)]);
         var updated = await client.AtualizarPedidoAsync(order.Id, update);
@@ -60,18 +60,18 @@ public class QueueOutageWhileRunningTests
     {
         await using var api = await BrokerApiFactory.StartAsync(brokerUp: true);
         var client = api.CreateApiClient();
-        var tableId = await client.PrimeiraMesaIdAsync();
+        var mesaId = await client.PrimeiraMesaIdAsync();
 
         // CA-01: broker up, the event is sent right away.
         await BrokerApiFactory.Eventually(async () =>
             (await api.GetHealthDetailsAsync()).GetProperty("queue").GetString() == "Healthy",
             TimeSpan.FromSeconds(30), "o envio devia conectar na fila");
-        var first = await client.CriarPedidoAsync(ApiClient.ClienteUnico("Fila"), tableId);
+        var first = await client.CriarPedidoAsync(ApiClient.ClienteUnico("Fila"), mesaId);
         Assert.Equal([("order.created", first.Id.ToString())], await api.ReceiveEventsAsync(1));
 
         // CA-05: the queue drops with the API running; the order still succeeds.
         await api.StopBrokerAsync();
-        var during = await client.EnviarPedidoAsync(await client.MontarPedidoAsync(ApiClient.ClienteUnico("Fila"), tableId));
+        var during = await client.EnviarPedidoAsync(await client.MontarPedidoAsync(ApiClient.ClienteUnico("Fila"), mesaId));
         Assert.Equal(HttpStatusCode.Created, during.StatusCode);
         var second = (await client.ReadAsync<PedidoRespostaDto>(during))!;
 

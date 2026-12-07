@@ -12,17 +12,17 @@ import { formatCurrency } from '@/shared/lib/formatCurrency'
 
 export function PedidoJsonPanel() {
   const theme = useThemeStore((s) => s.theme)
-  const tableId = usePedidoStore((s) => s.mesaId)
-  const customerName = usePedidoStore((s) => s.nomeCliente)
+  const mesaId = usePedidoStore((s) => s.mesaId)
+  const nomeCliente = usePedidoStore((s) => s.nomeCliente)
   const items = usePedidoStore((s) => s.itens)
   const setQuantity = usePedidoStore((s) => s.setQuantity)
   const setNotes = usePedidoStore((s) => s.setNotes)
   const clear = usePedidoStore((s) => s.clear)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
-  const json = montarPedidoJson({ mesaId: tableId, nomeCliente: customerName, itens: items })
+  const json = montarPedidoJson({ mesaId: mesaId, nomeCliente: nomeCliente, itens: items })
   const code = JSON.stringify(json, null, 2)
-  const canSubmit = Boolean(tableId) && items.length > 0
+  const canSubmit = Boolean(mesaId) && items.length > 0
 
   return (
     <div className="flex h-full flex-col rounded-lg border border-border bg-card shadow-sm">
@@ -99,7 +99,7 @@ export function PedidoJsonPanel() {
           <Send />
           Enviar pedido
         </Button>
-        {items.length > 0 && !tableId && (
+        {items.length > 0 && !mesaId && (
           <p className="mt-2 text-xs text-muted-foreground">Selecione uma mesa para enviar o pedido.</p>
         )}
       </div>

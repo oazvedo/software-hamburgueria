@@ -64,9 +64,9 @@ export function AppRoutes() {
           <Route path="/menu" element={<Navigate to="/cardapio" replace />} />
           <Route path="/pedido/:id" element={<StatusPedidoPage />} />
           <Route path="/order/:id" element={<RedirecionarPedidoAntigo />} />
-          <Route path="/comanda/:tableId/:customerName" element={<ComandaPage />} />
-          <Route path="/comandas/:tableId" element={<ComandasMesaPage />} />
-          <Route path="/mesa/:tableId" element={<LegacyTableRedirect />} />
+          <Route path="/comanda/:mesaId/:nomeCliente" element={<ComandaPage />} />
+          <Route path="/comandas/:mesaId" element={<ComandasMesaPage />} />
+          <Route path="/mesa/:mesaId" element={<LegacyTableRedirect />} />
           <Route path="/producao" element={<ProducaoPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

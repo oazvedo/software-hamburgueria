@@ -4,10 +4,10 @@ import type { CriarPedidoPayload, RascunhoPedido } from '@/entities/pedido/model
 export function montarPedidoJson(draft: RascunhoPedido) {
   return {
     comanda: draft.nomeCliente || null,
-    tableId: draft.mesaId,
+    tableId: draft.mesaId, // nome-antigo: chave mostrada no painel JSON (texto de tela, spec 027 RN-01)
     items: draft.itens.map((i) => ({
-      dishId: i.pratoId,
-      dish: i.nome,
+      dishId: i.pratoId, // nome-antigo: chave mostrada no painel JSON (texto de tela, spec 027 RN-01)
+      dish: i.nome, // nome-antigo: chave mostrada no painel JSON (texto de tela, spec 027 RN-01)
       category: i.categoria,
       quantity: i.quantidade,
       unitPrice: i.preco,

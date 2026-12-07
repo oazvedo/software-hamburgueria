@@ -8,8 +8,8 @@ export function useEnviarPedido() {
 
   return useMutation({
     mutationFn: () => {
-      const { mesaId: tableId, nomeCliente: customerName, itens: items } = usePedidoStore.getState()
-      return criarPedido(montarPedidoPayload({ mesaId: tableId, nomeCliente: customerName, itens: items }))
+      const { mesaId: mesaId, nomeCliente: nomeCliente, itens: items } = usePedidoStore.getState()
+      return criarPedido(montarPedidoPayload({ mesaId: mesaId, nomeCliente: nomeCliente, itens: items }))
     },
     onSuccess: () => {
       clear()

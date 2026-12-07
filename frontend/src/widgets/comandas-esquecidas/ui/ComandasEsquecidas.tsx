@@ -41,7 +41,7 @@ export function ComandasEsquecidas() {
               size="sm"
               variant="outline"
               disabled={close.isPending}
-              onClick={() => close.mutate({ tableId: c.mesaId, customerName: c.nomeCliente })}
+              onClick={() => close.mutate({ mesaId: c.mesaId, nomeCliente: c.nomeCliente })}
             >
               <Lock />
               Fechar comanda

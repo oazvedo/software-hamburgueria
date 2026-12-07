@@ -8,15 +8,15 @@ import { Button } from '@/shared/ui/shadcn'
 import { formatCurrency } from '@/shared/lib/formatCurrency'
 
 interface ComandaGroup {
-  customerName: string
+  nomeCliente: string
   pedidos: PedidoResposta[]
   total: number
   active: number
   closed: boolean
 }
 interface TableGroup {
-  tableId: string
-  tableName: string
+  mesaId: string
+  nomeMesa: string
   comandas: ComandaGroup[]
   total: number
 }
@@ -37,21 +37,21 @@ function groupByTable(pedidos: PedidoResposta[]): TableGroup[] {
         list.push(o)
         comandaMap.set(o.nomeCliente, list)
       }
-      const comandas: ComandaGroup[] = [...comandaMap.entries()].map(([customerName, list]) => ({
-        customerName,
+      const comandas: ComandaGroup[] = [...comandaMap.entries()].map(([nomeCliente, list]) => ({
+        nomeCliente,
         pedidos: list.sort((a, b) => new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime()),
         total: list.reduce((s, o) => s + totalPedido(o), 0),
         active: list.filter((o) => !estaFinalizado(o.status)).length,
         closed: comandaEstaFechada(list),
       }))
       return {
-        tableId: pedidosMesa[0].mesaId,
-        tableName: pedidosMesa[0].nomeMesa,
+        mesaId: pedidosMesa[0].mesaId,
+        nomeMesa: pedidosMesa[0].nomeMesa,
         comandas,
         total: comandas.reduce((s, c) => s + c.total, 0),
       }
     })
-    .sort((a, b) => a.tableName.localeCompare(b.tableName))
+    .sort((a, b) => a.nomeMesa.localeCompare(b.nomeMesa))
 }
 
 function OrderRow({ pedido }: { pedido: PedidoResposta }) {
@@ -89,7 +89,7 @@ function TableCard({ mesa }: { mesa: TableGroup }) {
   return (
     <section className="rounded-xl border border-border bg-card p-5">
       <div className="mb-3 flex items-center justify-between gap-3 border-b border-border pb-3">
-        <h3 className="font-semibold text-foreground">{mesa.tableName}</h3>
+        <h3 className="font-semibold text-foreground">{mesa.nomeMesa}</h3>
         <span className="text-xs text-muted-foreground">
           <DataText>{mesa.comandas.length}</DataText> {mesa.comandas.length === 1 ? 'comanda' : 'comandas'} ·{' '}
           <DataText>{formatCurrency(mesa.total)}</DataText>
@@ -98,10 +98,10 @@ function TableCard({ mesa }: { mesa: TableGroup }) {
 
       <div className="flex flex-col gap-4">
         {mesa.comandas.map((comanda) => (
-          <div key={comanda.customerName}>
+          <div key={comanda.nomeCliente}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="flex items-center gap-2 font-medium text-foreground">
-                {comanda.customerName}
+                {comanda.nomeCliente}
                 {comanda.closed ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-normal text-muted-foreground">
                     <Lock className="size-3" />
@@ -123,7 +123,7 @@ function TableCard({ mesa }: { mesa: TableGroup }) {
                     variant="ghost"
                     disabled={close.isPending}
                     onClick={() =>
-                      close.mutate({ tableId: mesa.tableId, customerName: comanda.customerName })
+                      close.mutate({ mesaId: mesa.mesaId, nomeCliente: comanda.nomeCliente })
                     }
                   >
                     <Lock />
@@ -157,7 +157,7 @@ export function MesasCozinha({ pedidos }: { pedidos: PedidoResposta[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {mesas.map((mesa) => (
-        <TableCard key={mesa.tableId} mesa={mesa} />
+        <TableCard key={mesa.mesaId} mesa={mesa} />
       ))}
     </div>
   )

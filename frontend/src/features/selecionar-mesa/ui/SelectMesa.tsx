@@ -12,22 +12,22 @@ import {
 
 export function SelectMesa() {
   const { data: mesas, isLoading } = useMesas()
-  const tableId = usePedidoStore((s) => s.mesaId)
+  const mesaId = usePedidoStore((s) => s.mesaId)
   const setTable = usePedidoStore((s) => s.setTable)
 
   // Self-heal a stale/persisted tableId that no longer exists in the current
   // table list (e.g. a mock id like "t1" left over after switching to the real
   // backend), which would otherwise fail the CreateOrderDto Guid binding (400).
   useEffect(() => {
-    if (mesas && tableId && !mesas.some((t) => t.id === tableId)) {
+    if (mesas && mesaId && !mesas.some((t) => t.id === mesaId)) {
       setTable(null)
     }
-  }, [mesas, tableId, setTable])
+  }, [mesas, mesaId, setTable])
 
   if (isLoading) return <Spinner className="size-4" />
 
   return (
-    <Select value={tableId ?? ''} onValueChange={(v) => setTable(v || null)}>
+    <Select value={mesaId ?? ''} onValueChange={(v) => setTable(v || null)}>
       <SelectTrigger size="sm" className="min-w-[150px]">
         <SelectValue placeholder="selecione a mesa…" />
       </SelectTrigger>

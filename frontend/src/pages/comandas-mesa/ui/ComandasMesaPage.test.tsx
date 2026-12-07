@@ -8,7 +8,7 @@ import { mockPratos } from '@/shared/mocks/data'
 import { formatCurrency } from '@/shared/lib/formatCurrency'
 
 const renderList = (route = '/comandas/t1') =>
-  renderWithProviders(<ComandasMesaPage />, { route, path: '/comandas/:tableId' })
+  renderWithProviders(<ComandasMesaPage />, { route, path: '/comandas/:mesaId' })
 
 beforeEach(() => usePedidoStore.setState({ mesaId: null, nomeCliente: '', itens: [] }))
 

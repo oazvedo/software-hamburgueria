@@ -42,10 +42,10 @@ function loadOwnerTokens(): Record<string, string> {
 }
 
 /** The kitchen, or whoever holds the token returned when the order was created (spec 012). */
-function mayChange(request: Request, orderId: string): boolean {
+function mayChange(request: Request, pedidoId: string): boolean {
   if (isAuthed(request)) return true
   const token = request.headers.get('X-Token-Pedido')
-  return Boolean(token) && loadOwnerTokens()[orderId] === token
+  return Boolean(token) && loadOwnerTokens()[pedidoId] === token
 }
 
 // Same moves as Order.CanMoveTo in the API: served and cancelled are final.

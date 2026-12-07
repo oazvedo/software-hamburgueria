@@ -41,7 +41,7 @@ Para criar: skill `spec`. Para implementar: skill `implement-task`. Templates em
 | 024 | [Itens pequenos dos backlogs](024-menores/spec.md) | Concluída |
 | 025 | [Comanda esquecida aberta](025-comandas-esquecidas/spec.md) | Concluída |
 | 026 | [Teste instável](026-teste-instavel/spec.md) | Concluída |
-| 027 | [Código falando a língua do restaurante](027-codigo-em-portugues/spec.md) | Em andamento |
+| 027 | [Código falando a língua do restaurante](027-codigo-em-portugues/spec.md) | Concluída |
 
 ## Lote autônomo (2026-10-31, ADR 0026): concluído
 Ordem de execução, todas integradas na `dev` (PRs #7 a #15). Cada item vira uma spec com PR próprio para a `dev`. O que não couber vai para "Candidatos".
@@ -81,3 +81,4 @@ descartado. Ao aprovar uma spec que resolve um item, remova-o daqui.
 
 | Candidato | Por quê | ADR afetado |
 |---|---|---|
+| Textos de tela com nomes antigos | A tela inicial mostra `curl .../api/order` e um JSON com `tableId`/`dish`, e o menu mostra `~/menu`. A spec 027 não mexeu em texto de tela (RN-01) | 0032, 0015 (copy) |
