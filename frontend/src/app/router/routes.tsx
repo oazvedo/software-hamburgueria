@@ -1,16 +1,22 @@
 import { Component, Suspense, lazy, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { RotateCw } from 'lucide-react'
 import { Button, Spinner } from '@/shared/ui/shadcn'
 
 // One chunk per page (spec 021): the customer never downloads the kitchen, and the first screen loads less.
 const HomePage = lazy(() => import('@/pages/home').then((m) => ({ default: m.HomePage })))
-const MenuPage = lazy(() => import('@/pages/menu').then((m) => ({ default: m.MenuPage })))
-const OrderStatusPage = lazy(() => import('@/pages/order-status').then((m) => ({ default: m.OrderStatusPage })))
+const CardapioPage = lazy(() => import('@/pages/cardapio').then((m) => ({ default: m.CardapioPage })))
+const StatusPedidoPage = lazy(() => import('@/pages/status-pedido').then((m) => ({ default: m.StatusPedidoPage })))
 const ComandaPage = lazy(() => import('@/pages/comanda').then((m) => ({ default: m.ComandaPage })))
-const TableComandasPage = lazy(() => import('@/pages/table-comandas').then((m) => ({ default: m.TableComandasPage })))
-const LegacyTableRedirect = lazy(() => import('@/pages/table-comandas').then((m) => ({ default: m.LegacyTableRedirect })))
-const ProductionPage = lazy(() => import('@/pages/production').then((m) => ({ default: m.ProductionPage })))
+const ComandasMesaPage = lazy(() => import('@/pages/comandas-mesa').then((m) => ({ default: m.ComandasMesaPage })))
+const LegacyTableRedirect = lazy(() => import('@/pages/comandas-mesa').then((m) => ({ default: m.LegacyTableRedirect })))
+const ProducaoPage = lazy(() => import('@/pages/producao').then((m) => ({ default: m.ProducaoPage })))
+
+/** Endereço antigo do acompanhamento (`/order/:id`, spec 027 RN-05): links já compartilhados continuam abrindo. */
+function RedirecionarPedidoAntigo() {
+  const { id = '' } = useParams<{ id: string }>()
+  return <Navigate to={`/pedido/${id}`} replace />
+}
 
 function PageLoading() {
   return (
@@ -54,12 +60,14 @@ export function AppRoutes() {
       <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/menu" element={<MenuPage />} />
-          <Route path="/order/:id" element={<OrderStatusPage />} />
+          <Route path="/cardapio" element={<CardapioPage />} />
+          <Route path="/menu" element={<Navigate to="/cardapio" replace />} />
+          <Route path="/pedido/:id" element={<StatusPedidoPage />} />
+          <Route path="/order/:id" element={<RedirecionarPedidoAntigo />} />
           <Route path="/comanda/:tableId/:customerName" element={<ComandaPage />} />
-          <Route path="/comandas/:tableId" element={<TableComandasPage />} />
+          <Route path="/comandas/:tableId" element={<ComandasMesaPage />} />
           <Route path="/mesa/:tableId" element={<LegacyTableRedirect />} />
-          <Route path="/producao" element={<ProductionPage />} />
+          <Route path="/producao" element={<ProducaoPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

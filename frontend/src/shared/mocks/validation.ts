@@ -43,13 +43,13 @@ function tableChosen(errors: Errors, field: string, value: unknown) {
   if (!value) add(errors, field, 'Escolha uma mesa.')
 }
 
-export interface ItemInput {
+export interface ItemPedidoEntrada {
   dishId?: string
   quantity?: number
   notes?: string | null
 }
 
-function orderItems(errors: Errors, items: ItemInput[] | undefined) {
+function orderItems(errors: Errors, items: ItemPedidoEntrada[] | undefined) {
   if (!items || items.length === 0) {
     add(errors, 'items', 'O pedido precisa de pelo menos um item.')
     return
@@ -75,7 +75,7 @@ function orderItems(errors: Errors, items: ItemInput[] | undefined) {
   })
 }
 
-export function validateCreateOrder(body: { tableId?: string; customerName?: string; items?: ItemInput[] }): Errors {
+export function validarCriarPedido(body: { tableId?: string; customerName?: string; items?: ItemPedidoEntrada[] }): Errors {
   const errors: Errors = {}
   tableChosen(errors, 'tableId', body.tableId)
   comandaName(errors, 'customerName', body.customerName)
@@ -83,20 +83,20 @@ export function validateCreateOrder(body: { tableId?: string; customerName?: str
   return errors
 }
 
-export function validateUpdateOrder(body: { items?: ItemInput[] }): Errors {
+export function validarAtualizarPedido(body: { items?: ItemPedidoEntrada[] }): Errors {
   const errors: Errors = {}
   orderItems(errors, body.items)
   return errors
 }
 
-export function validateComanda(tableField: string, nameField: string, tableId: unknown, name: unknown): Errors {
+export function validarComanda(tableField: string, nameField: string, tableId: unknown, name: unknown): Errors {
   const errors: Errors = {}
   tableChosen(errors, tableField, tableId)
   comandaName(errors, nameField, name)
   return errors
 }
 
-export function validateDish(body: { name?: string; description?: string; price?: number; category?: string }): Errors {
+export function validarPrato(body: { name?: string; description?: string; price?: number; category?: string }): Errors {
   const errors: Errors = {}
   requiredTrimmed(
     errors,
@@ -119,7 +119,7 @@ export function validateDish(body: { name?: string; description?: string; price?
   return errors
 }
 
-export function validateTable(body: { tableName?: string }): Errors {
+export function validarMesa(body: { tableName?: string }): Errors {
   const errors: Errors = {}
   requiredTrimmed(
     errors,

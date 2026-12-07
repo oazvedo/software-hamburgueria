@@ -17,16 +17,16 @@ export function skipRealWithoutApi() {
 export const uniqueCustomer = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 /** Opens the menu, picks a table and adds the first dish to the cart. */
-export async function addFirstDish(page: Page, table = 'Mesa 01') {
-  await page.goto('/menu')
+export async function addFirstDish(page: Page, mesa = 'Mesa 01') {
+  await page.goto('/cardapio')
   await page.getByRole('combobox').filter({ hasText: /selecione a mesa|Mesa/ }).click()
-  await page.getByRole('option', { name: table }).click()
+  await page.getByRole('option', { name: mesa }).click()
   await page.getByRole('button', { name: 'Adicionar' }).first().click()
 }
 
 /** Picks a table, adds the first dish and sends the order under `customer`; ends on the comanda page. */
-export async function placeOrder(page: Page, customer: string, table = 'Mesa 01') {
-  await addFirstDish(page, table)
+export async function placeOrder(page: Page, customer: string, mesa = 'Mesa 01') {
+  await addFirstDish(page, mesa)
   await sendCart(page, customer)
 }
 

@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import { useOrderStore } from '@/entities/order'
+import { usePedidoStore } from '@/entities/pedido'
 import { ThemeToggle } from '@/shared/ui/molecules'
 
 export function Header() {
-  const tableId = useOrderStore((s) => s.tableId)
-  const customerName = useOrderStore((s) => s.customerName)
+  const tableId = usePedidoStore((s) => s.tableId)
+  const customerName = usePedidoStore((s) => s.customerName)
   const hasComanda = Boolean(tableId && customerName.trim())
 
   const linkClass =
@@ -19,7 +19,7 @@ export function Header() {
         </Link>
         <nav className="flex items-center gap-1 font-mono text-sm">
           {/* EXCEÇÃO ao ruido-scan/code-crumb: navegação em forma de caminho de terminal, identidade dev do produto (spec 006, RN-02) */}
-          <Link to="/menu" className={linkClass}>
+          <Link to="/cardapio" className={linkClass}>
             ~/menu
           </Link>
           {hasComanda && (

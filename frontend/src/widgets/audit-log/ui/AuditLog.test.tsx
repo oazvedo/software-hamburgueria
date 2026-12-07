@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { createOrder, updateOrderStatus } from '@/entities/order'
+import { criarPedido, atualizarStatusPedido } from '@/entities/pedido'
 import { AuditLog } from '@/widgets/audit-log'
 import { clearToken, setToken } from '@/shared/auth/authToken'
 import { renderWithProviders, server } from '@/shared/test'
@@ -11,8 +11,8 @@ afterEach(() => clearToken())
 
 describe('histórico de mudanças', () => {
   it('009/CA-07: mostra quem criou e quem alterou, com antes e depois e a tela de origem', async () => {
-    const order = await createOrder({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
-    await updateOrderStatus(order.id, 'Done')
+    const order = await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
+    await atualizarStatusPedido(order.id, 'Done')
 
     renderWithProviders(<AuditLog />)
 
@@ -23,7 +23,7 @@ describe('histórico de mudanças', () => {
     expect(within(rows[0]).getByText('Status').parentElement!.textContent).toMatch(/de\s*Created\s*para\s*Done/)
     expect(rows[0].textContent).toContain('/producao')
     expect(rows[1].textContent).toMatch(/Ana criou pedido/)
-    expect(rows[1].textContent).toContain('/menu')
+    expect(rows[1].textContent).toContain('/cardapio')
   })
 
   it('009/CA-07: sem mudanças, avisa que não há histórico', async () => {
