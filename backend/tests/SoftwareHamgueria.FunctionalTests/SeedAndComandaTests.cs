@@ -23,8 +23,8 @@ public class SeedAndComandaTests(HamgueriaApiFactory factory)
         })));
 
         await using var check = NewContext();
-        Assert.Equal(await check.Dishes.Select(d => d.Name).Distinct().CountAsync(), await check.Dishes.CountAsync());
-        Assert.Equal(8, await check.Tables.CountAsync());
+        Assert.Equal(await check.Pratos.Select(d => d.Nome).Distinct().CountAsync(), await check.Pratos.CountAsync());
+        Assert.Equal(8, await check.Mesas.CountAsync());
     }
 
     [Fact(DisplayName = "019/CA-02 (falha): fechar comanda de mesa que não existe é recusado com 404")]
@@ -32,7 +32,7 @@ public class SeedAndComandaTests(HamgueriaApiFactory factory)
     {
         var api = factory.CreateApiClient();
 
-        var response = await api.CloseComandaAsync(Guid.NewGuid(), "Ana");
+        var response = await api.FecharComandaAsync(Guid.NewGuid(), "Ana");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("A mesa informada não existe.", (await api.ReadProblemAsync(response)).Detail);

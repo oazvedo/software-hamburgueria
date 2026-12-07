@@ -2,10 +2,10 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Application.Repositories;
 
-public interface ITableRepository
+public interface IMesaRepository
 {
-    Task AddAsync(Table table);
-    Task UpdateAsync(Table table);
-    Task<Table?> GetByIdAsync(Guid id);
-    Task<IEnumerable<Table>> GetAllAsync();
+    Task AdicionarAsync(Mesa mesa);
+    Task AtualizarAsync(Mesa mesa);
+    Task<Mesa?> ObterPorIdAsync(Guid id);
+    Task<IEnumerable<Mesa>> ListarAsync();
 }

@@ -48,7 +48,7 @@ public class ErrorFormatTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "003/RN-07: registro inexistente vem no formato padrão")]
     public async Task UnknownRecord_IsNotFoundProblem()
     {
-        var response = await _api.GetOrderResponseAsync(Guid.NewGuid());
+        var response = await _api.ObterPedidoRespostaAsync(Guid.NewGuid());
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(ProblemBody.NotFound, (await _api.ReadProblemAsync(response)).Type);
@@ -82,7 +82,7 @@ public class ErrorFormatTests(HamgueriaApiFactory factory)
     {
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
-        var order = await _api.CreateOrderAsync(ApiClient.UniqueCustomer());
+        var order = await _api.CriarPedidoAsync(ApiClient.ClienteUnico());
 
         var response = await admin.Http.PatchAsync($"/api/order/{order.Id}/status", Json("\"Queimado\""));
 

@@ -1,5 +1,14 @@
+using System.Text.Json.Serialization;
 using SoftwareHamgueria.Domain.Entities;
 
-namespace SoftwareHamgueria.Application.DTOs.Dish;
+namespace SoftwareHamgueria.Application.DTOs.Prato;
 
-public record DishResponseDto(Guid Id, string Name, string Description, decimal Price, Category Category, bool IsActive, DateTime CreatedAt, DateTime UpdatedAt);
+public record PratoRespostaDto(
+    Guid Id,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("description")] string Descricao,
+    [property: JsonPropertyName("price")] decimal Preco,
+    [property: JsonPropertyName("category")] Categoria Categoria,
+    [property: JsonPropertyName("isActive")] bool Ativo,
+    [property: JsonPropertyName("createdAt")] DateTime CriadoEm,
+    [property: JsonPropertyName("updatedAt")] DateTime AtualizadoEm);

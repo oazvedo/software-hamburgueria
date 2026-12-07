@@ -1,15 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
 using Npgsql;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Domain.Entities;
 using SoftwareHamgueria.FunctionalTests.Infrastructure;
 
 namespace SoftwareHamgueria.FunctionalTests;
 
-public class IdleComandasTests(HamgueriaApiFactory factory)
+public class ComandasEsquecidasTests(HamgueriaApiFactory factory)
 {
-    private async Task OrderAtAsync(Guid tableId, string customer, TimeSpan age)
+    private async Task OrderAtAsync(Guid mesaId, string cliente, TimeSpan age)
     {
         await using var db = new NpgsqlConnection(factory.ConnectionString);
         await db.OpenAsync();
@@ -17,9 +17,9 @@ public class IdleComandasTests(HamgueriaApiFactory factory)
             INSERT INTO "Orders" ("Id", "TableId", "CustomerName", "Status", "CreatedAt", "UpdatedAt")
             VALUES (gen_random_uuid(), @t, @c, @s, now() - @age, now() - @age)
             """, db);
-        insert.Parameters.AddWithValue("t", tableId);
-        insert.Parameters.AddWithValue("c", customer);
-        insert.Parameters.AddWithValue("s", (int)OrderStatus.Done);
+        insert.Parameters.AddWithValue("t", mesaId);
+        insert.Parameters.AddWithValue("c", cliente);
+        insert.Parameters.AddWithValue("s", (int)StatusPedido.Pronto);
         insert.Parameters.AddWithValue("age", age);
         await insert.ExecuteNonQueryAsync();
     }
@@ -29,22 +29,22 @@ public class IdleComandasTests(HamgueriaApiFactory factory)
     {
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
-        var table = await kitchen.FirstTableIdAsync();
-        var forgotten = ApiClient.UniqueCustomer("Esquecida");
-        var recent = ApiClient.UniqueCustomer("Recente");
-        var closed = ApiClient.UniqueCustomer("Fechada");
-        await OrderAtAsync(table, forgotten, TimeSpan.FromDays(3)); // older than the kitchen list's 24 h window
-        await OrderAtAsync(table, recent, TimeSpan.FromHours(1));
-        await OrderAtAsync(table, closed, TimeSpan.FromHours(10));
-        (await kitchen.CloseComandaAsync(table, closed)).EnsureSuccessStatusCode();
+        var mesa = await kitchen.PrimeiraMesaIdAsync();
+        var forgotten = ApiClient.ClienteUnico("Esquecida");
+        var recent = ApiClient.ClienteUnico("Recente");
+        var closed = ApiClient.ClienteUnico("Fechada");
+        await OrderAtAsync(mesa, forgotten, TimeSpan.FromDays(3)); // older than the kitchen list's 24 h window
+        await OrderAtAsync(mesa, recent, TimeSpan.FromHours(1));
+        await OrderAtAsync(mesa, closed, TimeSpan.FromHours(10));
+        (await kitchen.FecharComandaAsync(mesa, closed)).EnsureSuccessStatusCode();
 
-        var idle = (await kitchen.Http.GetFromJsonAsync<List<IdleComandaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
+        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
 
-        var item = Assert.Single(idle, c => c.CustomerName == forgotten);
-        Assert.Equal(1, item.Orders);
-        Assert.False(string.IsNullOrEmpty(item.TableName));
-        Assert.DoesNotContain(idle, c => c.CustomerName == recent);
-        Assert.DoesNotContain(idle, c => c.CustomerName == closed);
+        var item = Assert.Single(idle, c => c.NomeCliente == forgotten);
+        Assert.Equal(1, item.Pedidos);
+        Assert.False(string.IsNullOrEmpty(item.NomeMesa));
+        Assert.DoesNotContain(idle, c => c.NomeCliente == recent);
+        Assert.DoesNotContain(idle, c => c.NomeCliente == closed);
     }
 
     [Fact(DisplayName = "025/CA-02 (falha): \"Ana\" e \"ana\" são a mesma comanda; um pedido recente de qualquer uma a tira do aviso")]
@@ -52,14 +52,14 @@ public class IdleComandasTests(HamgueriaApiFactory factory)
     {
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
-        var table = await kitchen.FirstTableIdAsync();
-        var name = ApiClient.UniqueCustomer("Caixa");
-        await OrderAtAsync(table, name, TimeSpan.FromHours(10));
-        await OrderAtAsync(table, name.ToLowerInvariant(), TimeSpan.FromHours(1));
+        var mesa = await kitchen.PrimeiraMesaIdAsync();
+        var nome = ApiClient.ClienteUnico("Caixa");
+        await OrderAtAsync(mesa, nome, TimeSpan.FromHours(10));
+        await OrderAtAsync(mesa, nome.ToLowerInvariant(), TimeSpan.FromHours(1));
 
-        var idle = (await kitchen.Http.GetFromJsonAsync<List<IdleComandaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
+        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
 
-        Assert.DoesNotContain(idle, c => string.Equals(c.CustomerName, name, StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(idle, c => string.Equals(c.NomeCliente, nome, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact(DisplayName = "025/CA-01: comanda fechada e reaberta conta só os pedidos depois do fechamento")]
@@ -67,24 +67,24 @@ public class IdleComandasTests(HamgueriaApiFactory factory)
     {
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
-        var table = await kitchen.FirstTableIdAsync();
-        var name = ApiClient.UniqueCustomer("Reaberta");
-        await OrderAtAsync(table, name, TimeSpan.FromHours(30));
-        await OrderAtAsync(table, name, TimeSpan.FromHours(29));
-        (await kitchen.CloseComandaAsync(table, name)).EnsureSuccessStatusCode();
+        var mesa = await kitchen.PrimeiraMesaIdAsync();
+        var nome = ApiClient.ClienteUnico("Reaberta");
+        await OrderAtAsync(mesa, nome, TimeSpan.FromHours(30));
+        await OrderAtAsync(mesa, nome, TimeSpan.FromHours(29));
+        (await kitchen.FecharComandaAsync(mesa, nome)).EnsureSuccessStatusCode();
         // The closing is "now": an order after it must be newer, so move the closing back first.
         await using (var db = new NpgsqlConnection(factory.ConnectionString))
         {
             await db.OpenAsync();
             await using var back = new NpgsqlCommand("""UPDATE "ComandaClosures" SET "ClosedAt" = now() - interval '20 hours' WHERE "CustomerName" = @n""", db);
-            back.Parameters.AddWithValue("n", name);
+            back.Parameters.AddWithValue("n", nome);
             await back.ExecuteNonQueryAsync();
         }
-        await OrderAtAsync(table, name, TimeSpan.FromHours(8));
+        await OrderAtAsync(mesa, nome, TimeSpan.FromHours(8));
 
-        var idle = (await kitchen.Http.GetFromJsonAsync<List<IdleComandaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
+        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
 
-        Assert.Equal(1, Assert.Single(idle, c => c.CustomerName == name).Orders);
+        Assert.Equal(1, Assert.Single(idle, c => c.NomeCliente == nome).Pedidos);
     }
 
     [Fact(DisplayName = "025/CA-03 (falha): sem login da cozinha, a lista é negada; horas fora de 1 a 72, recusadas")]

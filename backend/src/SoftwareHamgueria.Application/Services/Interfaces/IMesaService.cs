@@ -1,12 +1,12 @@
-using SoftwareHamgueria.Application.DTOs.Table;
+using SoftwareHamgueria.Application.DTOs.Mesa;
 
 namespace SoftwareHamgueria.Application.Services.Interfaces;
 
-public interface ITableService
+public interface IMesaService
 {
-    Task<TableResponseDto> CreateAsync(CreateTableDto dto);
-    Task<TableResponseDto> UpdateAsync(Guid id, UpdateTableDto dto);
-    Task<TableResponseDto?> GetByIdAsync(Guid id);
-    Task<IEnumerable<TableResponseDto>> GetAllAsync();
-    Task DisableAsync(Guid id);
+    Task<MesaRespostaDto> CriarAsync(CriarMesaDto dto);
+    Task<MesaRespostaDto> AtualizarAsync(Guid id, AtualizarMesaDto dto);
+    Task<MesaRespostaDto?> ObterPorIdAsync(Guid id);
+    Task<IEnumerable<MesaRespostaDto>> ListarAsync();
+    Task DesativarAsync(Guid id);
 }

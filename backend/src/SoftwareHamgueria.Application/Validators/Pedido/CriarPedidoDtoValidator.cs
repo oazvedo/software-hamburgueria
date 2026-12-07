@@ -1,14 +1,14 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 
-namespace SoftwareHamgueria.Application.Validators.Order;
+namespace SoftwareHamgueria.Application.Validators.Pedido;
 
-public class CreateOrderDtoValidator : AbstractValidator<CreateOrderDto>
+public class CriarPedidoDtoValidator : AbstractValidator<CriarPedidoDto>
 {
-    public CreateOrderDtoValidator()
+    public CriarPedidoDtoValidator()
     {
-        RuleFor(x => x.TableId).TableChosen();
-        RuleFor(x => x.CustomerName).ComandaName();
-        RuleFor(x => x.Items).Custom(OrderItemsRules.Validate);
+        RuleFor(x => x.MesaId).MesaEscolhida();
+        RuleFor(x => x.NomeCliente).NomeComanda();
+        RuleFor(x => x.Itens).Custom(ItensPedidoRules.Validate);
     }
 }

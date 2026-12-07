@@ -1,23 +1,23 @@
-using SoftwareHamgueria.Application.DTOs.Dish;
-using SoftwareHamgueria.Application.DTOs.Table;
-using SoftwareHamgueria.Application.Validators.Dish;
-using SoftwareHamgueria.Application.Validators.Table;
+using SoftwareHamgueria.Application.DTOs.Prato;
+using SoftwareHamgueria.Application.DTOs.Mesa;
+using SoftwareHamgueria.Application.Validators.Prato;
+using SoftwareHamgueria.Application.Validators.Mesa;
 using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.UnitTests.Application.Validators;
 
-public class DishTableValidatorsTests
+public class PratoMesaValidatorsTests
 {
-    private static Dictionary<string, string> Errors(CreateDishDto dto) =>
-        new CreateDishDtoValidator().Validate(dto).Errors.ToDictionary(e => e.PropertyName, e => e.ErrorMessage);
+    private static Dictionary<string, string> Errors(CriarPratoDto dto) =>
+        new CriarPratoDtoValidator().Validate(dto).Errors.ToDictionary(e => e.PropertyName, e => e.ErrorMessage);
 
-    private static CreateDishDto Dish(string name = "Burger", string description = "ok", decimal price = 10,
-        Category category = Category.Hamburgers) => new(name, description, price, category);
+    private static CriarPratoDto Prato(string nome = "Burger", string descricao = "ok", decimal preco = 10,
+        Categoria categoria = Categoria.Hamburgueres) => new(nome, descricao, preco, categoria);
 
     [Fact(DisplayName = "003/CA-07: prato com dados válidos passa")]
     public void Dish_Valid_Passes()
     {
-        Assert.True(new CreateDishDtoValidator().Validate(Dish(new string('a', 200), new string('d', 1000))).IsValid);
+        Assert.True(new CriarPratoDtoValidator().Validate(Prato(new string('a', 200), new string('d', 1000))).IsValid);
     }
 
     [Theory(DisplayName = "003/CA-07: prato com campo inválido é recusado indicando o campo")]
@@ -31,12 +31,12 @@ public class DishTableValidatorsTests
     {
         var dto = scenario switch
         {
-            "name-empty" => Dish(name: "  "),
-            "name-201" => Dish(name: new string('a', 201)),
-            "description-1001" => Dish(description: new string('d', 1001)),
-            "price-0" => Dish(price: 0),
-            "price-negative" => Dish(price: -5),
-            _ => Dish(category: (Category)99),
+            "name-empty" => Prato(nome: "  "),
+            "name-201" => Prato(nome: new string('a', 201)),
+            "description-1001" => Prato(descricao: new string('d', 1001)),
+            "price-0" => Prato(preco: 0),
+            "price-negative" => Prato(preco: -5),
+            _ => Prato(categoria: (Categoria)99),
         };
 
         Assert.Equal(message, Errors(dto)[field]);
@@ -45,7 +45,7 @@ public class DishTableValidatorsTests
     [Fact(DisplayName = "003/CA-07: alterar prato segue as mesmas regras")]
     public void UpdateDish_Invalid_IsRejected()
     {
-        var result = new UpdateDishDtoValidator().Validate(new UpdateDishDto("", "ok", 0, Category.Drinks));
+        var result = new AtualizarPratoDtoValidator().Validate(new AtualizarPratoDto("", "ok", 0, Categoria.Bebidas));
 
         Assert.Equal(["Name", "Price"], result.Errors.Select(e => e.PropertyName).Order());
     }
@@ -55,15 +55,15 @@ public class DishTableValidatorsTests
     [InlineData(101, "O nome da mesa pode ter no máximo 100 caracteres.")]
     public void Table_InvalidName_IsRejected(int length, string message)
     {
-        var name = new string('m', length);
+        var nome = new string('m', length);
 
-        Assert.Equal(message, Assert.Single(new CreateTableDtoValidator().Validate(new CreateTableDto(name)).Errors).ErrorMessage);
-        Assert.Equal(message, Assert.Single(new UpdateTableDtoValidator().Validate(new UpdateTableDto(name)).Errors).ErrorMessage);
+        Assert.Equal(message, Assert.Single(new CriarMesaDtoValidator().Validate(new CriarMesaDto(nome)).Errors).ErrorMessage);
+        Assert.Equal(message, Assert.Single(new AtualizarMesaDtoValidator().Validate(new AtualizarMesaDto(nome)).Errors).ErrorMessage);
     }
 
     [Fact(DisplayName = "003/CA-08: mesa com 100 caracteres é aceita")]
     public void Table_At100_IsValid()
     {
-        Assert.True(new CreateTableDtoValidator().Validate(new CreateTableDto(new string('m', 100))).IsValid);
+        Assert.True(new CriarMesaDtoValidator().Validate(new CriarMesaDto(new string('m', 100))).IsValid);
     }
 }

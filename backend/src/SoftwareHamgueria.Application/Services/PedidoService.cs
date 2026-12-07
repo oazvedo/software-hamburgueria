@@ -1,8 +1,8 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Application.Exceptions;
 using SoftwareHamgueria.Application.Messaging;
-using SoftwareHamgueria.Application.Orders;
+using SoftwareHamgueria.Application.Pedidos;
 using SoftwareHamgueria.Application.Repositories;
 using SoftwareHamgueria.Application.Services.Interfaces;
 using SoftwareHamgueria.Application.Telemetry;
@@ -10,193 +10,193 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Application.Services;
 
-public class OrderService(
-    IOrderRepository orderRepository,
-    IDishRepository dishRepository,
-    ITableRepository tableRepository,
+public class PedidoService(
+    IPedidoRepository pedidoRepository,
+    IPratoRepository pratoRepository,
+    IMesaRepository mesaRepository,
     IComandaRepository comandaRepository,
-    IOrderEventPublisher publisher,
-    IValidator<CreateOrderDto> createValidator,
-    IValidator<UpdateOrderDto> updateValidator,
-    IValidator<CloseComandaDto> closeValidator,
-    IValidator<ComandaQuery> comandaQueryValidator) : IOrderService
+    IPublicadorEventosPedido publisher,
+    IValidator<CriarPedidoDto> createValidator,
+    IValidator<AtualizarPedidoDto> updateValidator,
+    IValidator<FecharComandaDto> closeValidator,
+    IValidator<ConsultaComanda> comandaQueryValidator) : IPedidoService
 {
-    public async Task<OrderResponseDto> CreateAsync(CreateOrderDto dto)
+    public async Task<PedidoRespostaDto> CriarAsync(CriarPedidoDto dto)
     {
         await createValidator.ValidateAndThrowAsync(dto);
 
-        _ = await tableRepository.GetByIdAsync(dto.TableId)
+        _ = await mesaRepository.ObterPorIdAsync(dto.MesaId)
             ?? throw new NotFoundException("A mesa informada não existe.");
 
-        var order = new Order(dto.TableId, dto.CustomerName.Trim());
-        var ownerToken = OrderOwnerToken.New();
-        order.SetOwnerTokenHash(OrderOwnerToken.Hash(ownerToken));
-        await AddItemsAsync(order, dto.Items);
+        var pedido = new Pedido(dto.MesaId, dto.NomeCliente.Trim());
+        var ownerToken = TokenDonoPedido.New();
+        pedido.DefinirHashTokenDono(TokenDonoPedido.Hash(ownerToken));
+        await AdicionarItensAsync(pedido, dto.Itens);
 
         // Outbox (ADR 0031): the event is staged first and saved by the same write as the order.
-        publisher.Publish("order.created", order.Id.ToString());
-        await orderRepository.AddAsync(order);
-        var saved = await orderRepository.GetByIdAsync(order.Id);
+        publisher.Publish("order.created", pedido.Id.ToString());
+        await pedidoRepository.AdicionarAsync(pedido);
+        var saved = await pedidoRepository.ObterPorIdAsync(pedido.Id);
         HamgueriaTelemetry.OrdersCreated.Add(1);
         // A brand-new order always reopens the comanda, so it is never closed.
-        return ToDto(saved!, false) with { OwnerToken = ownerToken };
+        return ToDto(saved!, false) with { TokenDono = ownerToken };
     }
 
-    public async Task<OrderResponseDto> UpdateAsync(Guid id, UpdateOrderDto dto, OrderActor actor)
+    public async Task<PedidoRespostaDto> AtualizarAsync(Guid id, AtualizarPedidoDto dto, AtorPedido actor)
     {
         await updateValidator.ValidateAndThrowAsync(dto);
 
-        var order = await orderRepository.GetByIdAsync(id) ?? throw OrderNotFound();
-        EnsureMayChange(order, actor);
-        if (!order.CanMoveTo(OrderStatus.Draft))
-            throw new BusinessRuleException($"Um pedido {Final(order)} não pode mais ser alterado.");
+        var pedido = await pedidoRepository.ObterPorIdAsync(id) ?? throw PedidoNaoEncontrado();
+        EnsureMayChange(pedido, actor);
+        if (!pedido.PodeIrPara(StatusPedido.Rascunho))
+            throw new BusinessRuleException($"Um pedido {Final(pedido)} não pode mais ser alterado.");
 
-        order.Items.Clear();
-        await AddItemsAsync(order, dto.Items);
+        pedido.Itens.Clear();
+        await AdicionarItensAsync(pedido, dto.Itens);
 
-        order.UpdateStatus(OrderStatus.Draft);
-        publisher.Publish("order.updated", order.Id.ToString());
-        await orderRepository.UpdateAsync(order);
-        var saved = await orderRepository.GetByIdAsync(order.Id);
+        pedido.AtualizarStatus(StatusPedido.Rascunho);
+        publisher.Publish("order.updated", pedido.Id.ToString());
+        await pedidoRepository.AtualizarAsync(pedido);
+        var saved = await pedidoRepository.ObterPorIdAsync(pedido.Id);
         return ToDto(saved!, false);
     }
 
-    public async Task<OrderResponseDto?> GetByIdAsync(Guid id)
+    public async Task<PedidoRespostaDto?> ObterPorIdAsync(Guid id)
     {
-        var order = await orderRepository.GetByIdAsync(id);
-        if (order is null) return null;
-        var closure = await comandaRepository.GetAsync(order.TableId, order.CustomerName);
-        return ToDto(order, IsClosed(order, closure?.ClosedAt));
+        var pedido = await pedidoRepository.ObterPorIdAsync(id);
+        if (pedido is null) return null;
+        var fechamento = await comandaRepository.GetAsync(pedido.MesaId, pedido.NomeCliente);
+        return ToDto(pedido, EstaFechada(pedido, fechamento?.FechadoEm));
     }
 
     /// <summary>
     /// Open comandas with no new order for <paramref name="hours"/> hours, 1 to 72 (spec 025): the kitchen is warned
     /// and decides. A comanda is open when it was never closed or got an order after the last closing.
     /// </summary>
-    public async Task<IReadOnlyList<IdleComandaDto>> GetIdleComandasAsync(int hours)
+    public async Task<IReadOnlyList<ComandaEsquecidaDto>> ListarComandasEsquecidasAsync(int horas)
     {
-        if (hours is < 1 or > 72)
+        if (horas is < 1 or > 72)
             throw new ValidationException([new FluentValidation.Results.ValidationFailure("hours", "As horas vão de 1 a 72.")]);
-        var rows = await orderRepository.GetOrdersOfComandasIdleSinceAsync(DateTime.UtcNow - TimeSpan.FromHours(hours));
-        var closures = BuildClosureMap(await comandaRepository.GetAllAsync());
-        var idle = new List<IdleComandaDto>();
-        foreach (var comanda in rows.GroupBy(r => (r.TableId, Name: r.CustomerName.ToLowerInvariant())))
+        var rows = await pedidoRepository.ListarPedidosDeComandasEsquecidasDesdeAsync(DateTime.UtcNow - TimeSpan.FromHours(horas));
+        var fechamentos = MapaDeFechamentos(await comandaRepository.ListarAsync());
+        var idle = new List<ComandaEsquecidaDto>();
+        foreach (var comanda in rows.GroupBy(r => (r.MesaId, Nome: r.NomeCliente.ToLowerInvariant())))
         {
             // Only the orders after the last closing belong to the open comanda (a closed one reopens with a new order).
-            var open = closures.TryGetValue(comanda.Key, out var closedAt)
-                ? comanda.Where(r => r.CreatedAt > closedAt).ToList()
+            var open = fechamentos.TryGetValue(comanda.Key, out var fechadoEm)
+                ? comanda.Where(r => r.CriadoEm > fechadoEm).ToList()
                 : comanda.ToList();
             if (open.Count == 0) continue;
-            var last = open.MaxBy(r => r.CreatedAt)!;
-            idle.Add(new IdleComandaDto(last.TableId, last.TableName, last.CustomerName, last.CreatedAt, open.Count));
+            var last = open.MaxBy(r => r.CriadoEm)!;
+            idle.Add(new ComandaEsquecidaDto(last.MesaId, last.NomeMesa, last.NomeCliente, last.CriadoEm, open.Count));
         }
-        return idle.OrderBy(c => c.LastOrderAt).ToList();
+        return idle.OrderBy(c => c.UltimoPedidoEm).ToList();
     }
 
     /// <summary>Kitchen board (spec 020): bounded, so it does not grow with the restaurant's whole history.</summary>
     public const int KitchenMaxOrders = 500;
     public static readonly TimeSpan KitchenFinishedWindow = TimeSpan.FromHours(24);
 
-    public async Task<IEnumerable<OrderResponseDto>> GetAllAsync()
+    public async Task<IEnumerable<PedidoRespostaDto>> ListarAsync()
     {
-        var orders = await orderRepository.GetForKitchenAsync(DateTime.UtcNow - KitchenFinishedWindow, KitchenMaxOrders);
-        var closures = BuildClosureMap(await comandaRepository.GetAllAsync());
-        return orders.Select(o => ToDto(o, IsClosed(o, closures)));
+        var pedidos = await pedidoRepository.ListarParaCozinhaAsync(DateTime.UtcNow - KitchenFinishedWindow, KitchenMaxOrders);
+        var fechamentos = MapaDeFechamentos(await comandaRepository.ListarAsync());
+        return pedidos.Select(o => ToDto(o, EstaFechada(o, fechamentos)));
     }
 
-    public async Task<IEnumerable<OrderResponseDto>> GetComandaAsync(Guid tableId, string customerName)
+    public async Task<IEnumerable<PedidoRespostaDto>> ObterComandaAsync(Guid mesaId, string nomeCliente)
     {
-        await comandaQueryValidator.ValidateAndThrowAsync(new ComandaQuery(tableId, customerName));
-        var orders = await orderRepository.GetByComandaAsync(tableId, customerName);
-        var closure = await comandaRepository.GetAsync(tableId, customerName);
-        return orders.Select(o => ToDto(o, IsClosed(o, closure?.ClosedAt)));
+        await comandaQueryValidator.ValidateAndThrowAsync(new ConsultaComanda(mesaId, nomeCliente));
+        var pedidos = await pedidoRepository.ListarPorComandaAsync(mesaId, nomeCliente);
+        var fechamento = await comandaRepository.GetAsync(mesaId, nomeCliente);
+        return pedidos.Select(o => ToDto(o, EstaFechada(o, fechamento?.FechadoEm)));
     }
 
-    public async Task<IEnumerable<OrderResponseDto>> GetTableOrdersAsync(Guid tableId)
+    public async Task<IEnumerable<PedidoRespostaDto>> ListarPedidosDaMesaAsync(Guid mesaId)
     {
-        var orders = await orderRepository.GetByTableAsync(tableId);
-        var closures = BuildClosureMap(await comandaRepository.GetForTableAsync(tableId));
-        return orders.Select(o => ToDto(o, IsClosed(o, closures)));
+        var pedidos = await pedidoRepository.ListarPorMesaAsync(mesaId);
+        var fechamentos = MapaDeFechamentos(await comandaRepository.ListarPorMesaAsync(mesaId));
+        return pedidos.Select(o => ToDto(o, EstaFechada(o, fechamentos)));
     }
 
-    public async Task CancelAsync(Guid id, OrderActor actor)
+    public async Task CancelarAsync(Guid id, AtorPedido actor)
     {
-        var order = await orderRepository.GetByIdAsync(id) ?? throw OrderNotFound();
-        EnsureMayChange(order, actor);
-        if (!order.CanMoveTo(OrderStatus.Cancelled))
-            throw new BusinessRuleException($"Um pedido {Final(order)} não pode ser cancelado.");
-        order.Cancel();
-        publisher.Publish("order.cancelled", order.Id.ToString());
-        await orderRepository.UpdateAsync(order);
+        var pedido = await pedidoRepository.ObterPorIdAsync(id) ?? throw PedidoNaoEncontrado();
+        EnsureMayChange(pedido, actor);
+        if (!pedido.PodeIrPara(StatusPedido.Cancelado))
+            throw new BusinessRuleException($"Um pedido {Final(pedido)} não pode ser cancelado.");
+        pedido.Cancelar();
+        publisher.Publish("order.cancelled", pedido.Id.ToString());
+        await pedidoRepository.AtualizarAsync(pedido);
     }
 
-    public async Task UpdateStatusAsync(Guid id, OrderStatus status)
+    public async Task AtualizarStatusAsync(Guid id, StatusPedido status)
     {
-        var order = await orderRepository.GetByIdAsync(id) ?? throw OrderNotFound();
-        if (!order.CanMoveTo(status))
-            throw new BusinessRuleException(order.IsFinal
-                ? $"Um pedido {Final(order)} não muda mais de status."
-                : $"O pedido não pode ir de {StatusName(order.Status)} para {StatusName(status)}.");
-        order.UpdateStatus(status);
-        await orderRepository.UpdateAsync(order);
+        var pedido = await pedidoRepository.ObterPorIdAsync(id) ?? throw PedidoNaoEncontrado();
+        if (!pedido.PodeIrPara(status))
+            throw new BusinessRuleException(pedido.Finalizado
+                ? $"Um pedido {Final(pedido)} não muda mais de status."
+                : $"O pedido não pode ir de {StatusName(pedido.Status)} para {StatusName(status)}.");
+        pedido.AtualizarStatus(status);
+        await pedidoRepository.AtualizarAsync(pedido);
     }
 
-    public async Task CloseComandaAsync(CloseComandaDto dto)
+    public async Task FecharComandaAsync(FecharComandaDto dto)
     {
         await closeValidator.ValidateAndThrowAsync(dto);
-        _ = await tableRepository.GetByIdAsync(dto.TableId)
+        _ = await mesaRepository.ObterPorIdAsync(dto.MesaId)
             ?? throw new NotFoundException("A mesa informada não existe.");
-        await comandaRepository.UpsertAsync(dto.TableId, dto.CustomerName.Trim());
+        await comandaRepository.RegistrarFechamentoAsync(dto.MesaId, dto.NomeCliente.Trim());
     }
 
-    private async Task AddItemsAsync(Order order, IEnumerable<OrderItemDto> items)
+    private async Task AdicionarItensAsync(Pedido pedido, IEnumerable<ItemPedidoDto> itens)
     {
-        foreach (var item in items)
+        foreach (var item in itens)
         {
-            var dish = await dishRepository.GetByIdAsync(item.DishId)
+            var prato = await pratoRepository.ObterPorIdAsync(item.PratoId)
                 ?? throw new NotFoundException("O prato informado não existe.");
-            if (!dish.IsActive) throw new BusinessRuleException($"O prato {dish.Name} não está disponível.");
-            order.AddItem(item.DishId, item.Quantity, item.Notes ?? string.Empty);
+            if (!prato.Ativo) throw new BusinessRuleException($"O prato {prato.Nome} não está disponível.");
+            pedido.AdicionarItem(item.PratoId, item.Quantidade, item.Observacao ?? string.Empty);
         }
     }
 
-    private static NotFoundException OrderNotFound() => new("Pedido não encontrado.");
+    private static NotFoundException PedidoNaoEncontrado() => new("Pedido não encontrado.");
 
-    private static Dictionary<(Guid, string), DateTime> BuildClosureMap(IEnumerable<ComandaClosure> closures)
+    private static Dictionary<(Guid, string), DateTime> MapaDeFechamentos(IEnumerable<FechamentoComanda> fechamentos)
     {
         var map = new Dictionary<(Guid, string), DateTime>();
-        foreach (var c in closures)
-            map[(c.TableId, c.CustomerName.ToLowerInvariant())] = c.ClosedAt;
+        foreach (var c in fechamentos)
+            map[(c.MesaId, c.NomeCliente.ToLowerInvariant())] = c.FechadoEm;
         return map;
     }
 
-    private static bool IsClosed(Order o, IReadOnlyDictionary<(Guid, string), DateTime> closures) =>
-        closures.TryGetValue((o.TableId, o.CustomerName.ToLowerInvariant()), out var closedAt)
-        && IsClosed(o, closedAt);
+    private static bool EstaFechada(Pedido o, IReadOnlyDictionary<(Guid, string), DateTime> fechamentos) =>
+        fechamentos.TryGetValue((o.MesaId, o.NomeCliente.ToLowerInvariant()), out var fechadoEm)
+        && EstaFechada(o, fechadoEm);
 
     // A comanda is closed for this order if it was closed at/after the order was placed.
-    private static bool IsClosed(Order o, DateTime? closedAt) => closedAt is not null && o.CreatedAt <= closedAt.Value;
+    private static bool EstaFechada(Pedido o, DateTime? fechadoEm) => fechadoEm is not null && o.CriadoEm <= fechadoEm.Value;
 
-    private static OrderResponseDto ToDto(Order o, bool comandaClosed) =>
-        new(o.Id, o.TableId, o.Table?.TableName ?? string.Empty, o.CustomerName,
-            o.Items.Select(i => new OrderItemResponseDto(i.DishId, i.Dish?.Name ?? string.Empty, i.Dish?.Price ?? 0, i.Quantity, i.Notes)).ToList(),
-            o.Status, comandaClosed, o.CreatedAt, o.UpdatedAt);
+    private static PedidoRespostaDto ToDto(Pedido o, bool comandaFechada) =>
+        new(o.Id, o.MesaId, o.Mesa?.Nome ?? string.Empty, o.NomeCliente,
+            o.Itens.Select(i => new ItemPedidoRespostaDto(i.PratoId, i.Prato?.Nome ?? string.Empty, i.Prato?.Preco ?? 0, i.Quantidade, i.Observacao)).ToList(),
+            o.Status, comandaFechada, o.CriadoEm, o.AtualizadoEm);
 
     /// <summary>The kitchen may always act; a customer needs the order's owner token (ADR 0030).</summary>
-    private static void EnsureMayChange(Order order, OrderActor actor)
+    private static void EnsureMayChange(Pedido pedido, AtorPedido actor)
     {
-        if (actor.IsKitchen || OrderOwnerToken.Matches(order.OwnerTokenHash, actor.OwnerToken)) return;
+        if (actor.IsKitchen || TokenDonoPedido.Matches(pedido.HashTokenDono, actor.TokenDono)) return;
         throw new ForbiddenException("Só quem fez o pedido (ou a cozinha) pode alterar ou cancelar.");
     }
 
-    private static string Final(Order order) => order.Status == OrderStatus.Done ? "já servido" : "cancelado";
+    private static string Final(Pedido pedido) => pedido.Status == StatusPedido.Pronto ? "já servido" : "cancelado";
 
-    private static string StatusName(OrderStatus status) => status switch
+    private static string StatusName(StatusPedido status) => status switch
     {
-        OrderStatus.Draft => "rascunho",
-        OrderStatus.Created => "em produção",
-        OrderStatus.Done => "servido",
-        OrderStatus.Cancelled => "cancelado",
+        StatusPedido.Rascunho => "rascunho",
+        StatusPedido.Criado => "em produção",
+        StatusPedido.Pronto => "servido",
+        StatusPedido.Cancelado => "cancelado",
         _ => status.ToString(),
     };
 }

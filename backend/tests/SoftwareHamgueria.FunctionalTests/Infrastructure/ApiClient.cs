@@ -2,9 +2,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using SoftwareHamgueria.Application.DTOs.Auth;
-using SoftwareHamgueria.Application.DTOs.Dish;
-using SoftwareHamgueria.Application.DTOs.Order;
-using SoftwareHamgueria.Application.DTOs.Table;
+using SoftwareHamgueria.Application.DTOs.Prato;
+using SoftwareHamgueria.Application.DTOs.Pedido;
+using SoftwareHamgueria.Application.DTOs.Mesa;
 using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.FunctionalTests.Infrastructure;
@@ -24,7 +24,7 @@ public sealed class ApiClient(HttpClient http, JsonSerializerOptions json)
     // Owner tokens of the orders this client created (ADR 0030), sent back on update and cancel like the frontend does.
     private readonly Dictionary<Guid, string> _ownerTokens = [];
 
-    public string? OwnerTokenOf(Guid orderId) => _ownerTokens.GetValueOrDefault(orderId);
+    public string? TokenDonoDe(Guid pedidoId) => _ownerTokens.GetValueOrDefault(pedidoId);
 
     public JsonSerializerOptions Json => json;
 
@@ -32,7 +32,7 @@ public sealed class ApiClient(HttpClient http, JsonSerializerOptions json)
     /// A comanda name no other test uses, so tests never see each other's orders.
     /// Keep the prefix short: names are limited to 60 characters and the suffix takes 33.
     /// </summary>
-    public static string UniqueCustomer(string prefix = "Cliente") => $"{prefix}-{Guid.NewGuid():N}";
+    public static string ClienteUnico(string prefix = "Cliente") => $"{prefix}-{Guid.NewGuid():N}";
 
     public Task<T?> ReadAsync<T>(HttpResponseMessage response) => response.Content.ReadFromJsonAsync<T>(json);
 
@@ -61,70 +61,70 @@ public sealed class ApiClient(HttpClient http, JsonSerializerOptions json)
 
     // ---- menu and tables
 
-    public async Task<List<DishResponseDto>> GetDishesAsync() =>
-        (await http.GetFromJsonAsync<List<DishResponseDto>>("/api/dish", json))!;
+    public async Task<List<PratoRespostaDto>> ListarPratosAsync() =>
+        (await http.GetFromJsonAsync<List<PratoRespostaDto>>("/api/dish", json))!;
 
-    public async Task<List<TableResponseDto>> GetTablesAsync() =>
-        (await http.GetFromJsonAsync<List<TableResponseDto>>("/api/table", json))!;
+    public async Task<List<MesaRespostaDto>> ListarMesasAsync() =>
+        (await http.GetFromJsonAsync<List<MesaRespostaDto>>("/api/table", json))!;
 
-    public async Task<Guid> FirstTableIdAsync() => (await GetTablesAsync())[0].Id;
+    public async Task<Guid> PrimeiraMesaIdAsync() => (await ListarMesasAsync())[0].Id;
 
     // ---- orders
 
     /// <summary>A valid one-item order on the first seeded table with the first active dish.</summary>
-    public async Task<CreateOrderDto> BuildOrderAsync(string customer, Guid? tableId = null, int quantity = 1, string? notes = null)
+    public async Task<CriarPedidoDto> MontarPedidoAsync(string cliente, Guid? mesaId = null, int quantidade = 1, string? observacao = null)
     {
-        var dish = (await GetDishesAsync()).First(d => d.IsActive);
-        return new CreateOrderDto(tableId ?? await FirstTableIdAsync(), customer, [new OrderItemDto(dish.Id, quantity, notes)]);
+        var prato = (await ListarPratosAsync()).First(d => d.Ativo);
+        return new CriarPedidoDto(mesaId ?? await PrimeiraMesaIdAsync(), cliente, [new ItemPedidoDto(prato.Id, quantidade, observacao)]);
     }
 
-    public Task<HttpResponseMessage> PostOrderAsync(CreateOrderDto order) =>
-        http.PostAsJsonAsync("/api/order", order, json);
+    public Task<HttpResponseMessage> EnviarPedidoAsync(CriarPedidoDto pedido) =>
+        http.PostAsJsonAsync("/api/order", pedido, json);
 
-    public async Task<OrderResponseDto> CreateOrderAsync(string customer, Guid? tableId = null)
+    public async Task<PedidoRespostaDto> CriarPedidoAsync(string cliente, Guid? mesaId = null)
     {
-        var response = await PostOrderAsync(await BuildOrderAsync(customer, tableId));
+        var response = await EnviarPedidoAsync(await MontarPedidoAsync(cliente, mesaId));
         response.EnsureSuccessStatusCode();
-        var order = (await ReadAsync<OrderResponseDto>(response))!;
-        if (order.OwnerToken is not null) _ownerTokens[order.Id] = order.OwnerToken;
-        return order;
+        var pedido = (await ReadAsync<PedidoRespostaDto>(response))!;
+        if (pedido.TokenDono is not null) _ownerTokens[pedido.Id] = pedido.TokenDono;
+        return pedido;
     }
 
-    public Task<HttpResponseMessage> GetOrderResponseAsync(Guid id) => http.GetAsync($"/api/order/{id}");
+    public Task<HttpResponseMessage> ObterPedidoRespostaAsync(Guid id) => http.GetAsync($"/api/order/{id}");
 
-    public async Task<OrderResponseDto> GetOrderAsync(Guid id) =>
-        (await http.GetFromJsonAsync<OrderResponseDto>($"/api/order/{id}", json))!;
+    public async Task<PedidoRespostaDto> ObterPedidoAsync(Guid id) =>
+        (await http.GetFromJsonAsync<PedidoRespostaDto>($"/api/order/{id}", json))!;
 
-    public Task<HttpResponseMessage> SetStatusAsync(Guid orderId, OrderStatus status) =>
-        http.PatchAsJsonAsync($"/api/order/{orderId}/status", status, json);
+    public Task<HttpResponseMessage> MudarStatusAsync(Guid pedidoId, StatusPedido status) =>
+        http.PatchAsJsonAsync($"/api/order/{pedidoId}/status", status, json);
 
     /// <param name="ownerToken">null = the token this client got on creation; "" = send none.</param>
-    public Task<HttpResponseMessage> UpdateOrderAsync(Guid orderId, UpdateOrderDto order, string? ownerToken = null) =>
-        http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Put, $"/api/order/{orderId}")
+    public Task<HttpResponseMessage> AtualizarPedidoAsync(Guid pedidoId, AtualizarPedidoDto pedido, string? ownerToken = null) =>
+        http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Put, $"/api/order/{pedidoId}")
         {
-            Content = JsonContent.Create(order, options: json),
-        }, orderId, ownerToken));
+            Content = JsonContent.Create(pedido, options: json),
+        }, pedidoId, ownerToken));
 
     /// <param name="ownerToken">null = the token this client got on creation; "" = send none.</param>
-    public Task<HttpResponseMessage> CancelAsync(Guid orderId, string? ownerToken = null) =>
-        http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Patch, $"/api/order/{orderId}/cancel"), orderId, ownerToken));
+    public Task<HttpResponseMessage> CancelarAsync(Guid pedidoId, string? ownerToken = null) =>
+        http.SendAsync(WithOwner(new HttpRequestMessage(HttpMethod.Patch, $"/api/order/{pedidoId}/cancel"), pedidoId, ownerToken));
 
-    private HttpRequestMessage WithOwner(HttpRequestMessage request, Guid orderId, string? ownerToken)
+    private HttpRequestMessage WithOwner(HttpRequestMessage request, Guid pedidoId, string? ownerToken)
     {
-        var token = ownerToken ?? OwnerTokenOf(orderId);
+        var token = ownerToken ?? TokenDonoDe(pedidoId);
         if (!string.IsNullOrEmpty(token)) request.Headers.Add("X-Order-Token", token);
         return request;
     }
 
     // ---- comandas
 
-    public async Task<List<OrderResponseDto>> GetComandaAsync(Guid tableId, string customer) =>
-        (await http.GetFromJsonAsync<List<OrderResponseDto>>(
-            $"/api/order/comanda?tableId={tableId}&customer={Uri.EscapeDataString(customer)}", json))!;
+    public async Task<List<PedidoRespostaDto>> ObterComandaAsync(Guid mesaId, string cliente) =>
+        (await http.GetFromJsonAsync<List<PedidoRespostaDto>>(
+            $"/api/order/comanda?tableId={mesaId}&customer={Uri.EscapeDataString(cliente)}", json))!;
 
-    public async Task<List<OrderResponseDto>> GetTableOrdersAsync(Guid tableId) =>
-        (await http.GetFromJsonAsync<List<OrderResponseDto>>($"/api/order/table/{tableId}", json))!;
+    public async Task<List<PedidoRespostaDto>> ListarPedidosDaMesaAsync(Guid mesaId) =>
+        (await http.GetFromJsonAsync<List<PedidoRespostaDto>>($"/api/order/table/{mesaId}", json))!;
 
-    public Task<HttpResponseMessage> CloseComandaAsync(Guid tableId, string customer) =>
-        http.PostAsJsonAsync("/api/order/comanda/close", new CloseComandaDto(tableId, customer), json);
+    public Task<HttpResponseMessage> FecharComandaAsync(Guid mesaId, string cliente) =>
+        http.PostAsJsonAsync("/api/order/comanda/close", new FecharComandaDto(mesaId, cliente), json);
 }

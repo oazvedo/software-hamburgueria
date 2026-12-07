@@ -2,10 +2,10 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Application.Repositories;
 
-public interface IDishRepository
+public interface IPratoRepository
 {
-    Task AddAsync(Dish dish);
-    Task UpdateAsync(Dish dish);
-    Task<Dish?> GetByIdAsync(Guid id);
-    Task<IEnumerable<Dish>> GetAllAsync(bool onlyActive = false);
+    Task AdicionarAsync(Prato prato);
+    Task AtualizarAsync(Prato prato);
+    Task<Prato?> ObterPorIdAsync(Guid id);
+    Task<IEnumerable<Prato>> ListarAsync(bool onlyActive = false);
 }

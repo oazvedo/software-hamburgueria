@@ -1,13 +1,13 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 
-namespace SoftwareHamgueria.Application.Validators.Order;
+namespace SoftwareHamgueria.Application.Validators.Pedido;
 
-public class ComandaQueryValidator : AbstractValidator<ComandaQuery>
+public class ConsultaComandaValidator : AbstractValidator<ConsultaComanda>
 {
-    public ComandaQueryValidator()
+    public ConsultaComandaValidator()
     {
-        RuleFor(x => x.TableId).TableChosen();
-        RuleFor(x => x.Customer).ComandaName();
+        RuleFor(x => x.MesaId).MesaEscolhida();
+        RuleFor(x => x.Cliente).NomeComanda();
     }
 }

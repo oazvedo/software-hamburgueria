@@ -32,25 +32,25 @@ public static class InfrastructureModule
 
         // /api/health looks only at "db"; /api/health/details shows both (spec 005).
         // Transactional outbox (ADR 0031): events are staged in the request's DbContext and sent in the background.
-        services.AddScoped<IOrderEventPublisher, OutboxOrderEventPublisher>();
+        services.AddScoped<IPublicadorEventosPedido, OutboxPublicadorEventosPedido>();
         services.AddSingleton<RabbitMqEventDispatcher>();
         services.AddHostedService(sp => sp.GetRequiredService<RabbitMqEventDispatcher>());
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>(name: "database", tags: [HealthTags.Database])
             .AddCheck<RabbitMqHealthCheck>("queue", failureStatus: HealthStatus.Degraded, tags: [HealthTags.Queue]);
 
-        services.AddScoped<IDishRepository, DishRepository>();
-        services.AddScoped<IOrderRepository, OrderRepository>();
-        services.AddScoped<ITableRepository, TableRepository>();
+        services.AddScoped<IPratoRepository, PratoRepository>();
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
+        services.AddScoped<IMesaRepository, MesaRepository>();
         services.AddScoped<IComandaRepository, ComandaRepository>();
         services.AddScoped<IAuditRepository, AuditRepository>();
 
         services.AddJobs();
 
-        // Order status is now managed manually from the kitchen screen (/producao),
+        // Pedido status is now managed manually from the kitchen screen (/producao),
         // so the automatic RabbitMQ status consumer is disabled. Re-enable to let an
         // external system drive `order.status.#` transitions again.
-        // services.AddHostedService<OrderStatusConsumer>();
+        // services.AddHostedService<ConsumidorStatusPedido>();
 
         return services;
     }

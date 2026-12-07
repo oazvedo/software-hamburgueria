@@ -1,19 +1,19 @@
-using SoftwareHamgueria.Application.Orders;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.Pedidos;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Application.Services.Interfaces;
 
-public interface IOrderService
+public interface IPedidoService
 {
-    Task<OrderResponseDto> CreateAsync(CreateOrderDto dto);
-    Task<OrderResponseDto> UpdateAsync(Guid id, UpdateOrderDto dto, OrderActor actor);
-    Task<OrderResponseDto?> GetByIdAsync(Guid id);
-    Task<IEnumerable<OrderResponseDto>> GetAllAsync();
-    Task<IEnumerable<OrderResponseDto>> GetComandaAsync(Guid tableId, string customerName);
-    Task<IEnumerable<OrderResponseDto>> GetTableOrdersAsync(Guid tableId);
-    Task<IReadOnlyList<IdleComandaDto>> GetIdleComandasAsync(int hours);
-    Task CancelAsync(Guid id, OrderActor actor);
-    Task UpdateStatusAsync(Guid id, OrderStatus status);
-    Task CloseComandaAsync(CloseComandaDto dto);
+    Task<PedidoRespostaDto> CriarAsync(CriarPedidoDto dto);
+    Task<PedidoRespostaDto> AtualizarAsync(Guid id, AtualizarPedidoDto dto, AtorPedido actor);
+    Task<PedidoRespostaDto?> ObterPorIdAsync(Guid id);
+    Task<IEnumerable<PedidoRespostaDto>> ListarAsync();
+    Task<IEnumerable<PedidoRespostaDto>> ObterComandaAsync(Guid mesaId, string nomeCliente);
+    Task<IEnumerable<PedidoRespostaDto>> ListarPedidosDaMesaAsync(Guid mesaId);
+    Task<IReadOnlyList<ComandaEsquecidaDto>> ListarComandasEsquecidasAsync(int hours);
+    Task CancelarAsync(Guid id, AtorPedido actor);
+    Task AtualizarStatusAsync(Guid id, StatusPedido status);
+    Task FecharComandaAsync(FecharComandaDto dto);
 }

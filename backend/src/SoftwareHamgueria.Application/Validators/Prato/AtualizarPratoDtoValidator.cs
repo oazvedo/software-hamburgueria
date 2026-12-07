@@ -1,15 +1,15 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Dish;
+using SoftwareHamgueria.Application.DTOs.Prato;
 
-namespace SoftwareHamgueria.Application.Validators.Dish;
+namespace SoftwareHamgueria.Application.Validators.Prato;
 
-public class UpdateDishDtoValidator : AbstractValidator<UpdateDishDto>
+public class AtualizarPratoDtoValidator : AbstractValidator<AtualizarPratoDto>
 {
-    public UpdateDishDtoValidator()
+    public AtualizarPratoDtoValidator()
     {
-        RuleFor(x => x.Name).DishName();
-        RuleFor(x => x.Description).DishDescription();
-        RuleFor(x => x.Price).DishPrice();
-        RuleFor(x => x.Category).DishCategory();
+        RuleFor(x => x.Nome).NomePrato();
+        RuleFor(x => x.Descricao).DescricaoPrato();
+        RuleFor(x => x.Preco).PrecoPrato();
+        RuleFor(x => x.Categoria).CategoriaPrato();
     }
 }

@@ -1,6 +1,6 @@
 namespace SoftwareHamgueria.Application.Messaging;
 
-public interface IOrderEventPublisher
+public interface IPublicadorEventosPedido
 {
     void Publish(string routingKey, string message);
 }

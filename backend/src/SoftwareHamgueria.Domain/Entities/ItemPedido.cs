@@ -1,23 +1,23 @@
 namespace SoftwareHamgueria.Domain.Entities;
 
-public class OrderItem
+public class ItemPedido
 {
     public Guid Id { get; private set; }
-    public Guid OrderId { get; private set; }
-    public Guid DishId { get; private set; }
-    public int Quantity { get; private set; }
+    public Guid PedidoId { get; private set; }
+    public Guid PratoId { get; private set; }
+    public int Quantidade { get; private set; }
     // Per-item note for the kitchen (e.g. "sem cebola").
-    public string Notes { get; private set; } = string.Empty;
-    public Dish Dish { get; private set; } = null!;
+    public string Observacao { get; private set; } = string.Empty;
+    public Prato Prato { get; private set; } = null!;
 
-    protected OrderItem() { }
+    protected ItemPedido() { }
 
-    public OrderItem(Guid orderId, Guid dishId, int quantity, string notes = "")
+    public ItemPedido(Guid pedidoId, Guid pratoId, int quantidade, string observacao = "")
     {
         Id = Guid.NewGuid();
-        OrderId = orderId;
-        DishId = dishId;
-        Quantity = quantity;
-        Notes = notes;
+        PedidoId = pedidoId;
+        PratoId = pratoId;
+        Quantidade = quantidade;
+        Observacao = observacao;
     }
 }

@@ -1,81 +1,81 @@
-using SoftwareHamgueria.Application.Orders;
+using SoftwareHamgueria.Application.Pedidos;
 using FluentValidation;
 using NSubstitute;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Application.Exceptions;
 using SoftwareHamgueria.Application.Messaging;
 using SoftwareHamgueria.Application.Repositories;
 using SoftwareHamgueria.Application.Services;
-using SoftwareHamgueria.Application.Validators.Order;
+using SoftwareHamgueria.Application.Validators.Pedido;
 using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.UnitTests.Application;
 
-public class OrderServiceTests
+public class PedidoServiceTests
 {
-    private readonly IOrderRepository _orders = Substitute.For<IOrderRepository>();
-    private readonly IDishRepository _dishes = Substitute.For<IDishRepository>();
-    private readonly ITableRepository _tables = Substitute.For<ITableRepository>();
+    private readonly IPedidoRepository _pedidos = Substitute.For<IPedidoRepository>();
+    private readonly IPratoRepository _pratos = Substitute.For<IPratoRepository>();
+    private readonly IMesaRepository _mesas = Substitute.For<IMesaRepository>();
     private readonly IComandaRepository _comandas = Substitute.For<IComandaRepository>();
-    private readonly IOrderEventPublisher _publisher = Substitute.For<IOrderEventPublisher>();
-    private readonly OrderService _sut;
+    private readonly IPublicadorEventosPedido _publisher = Substitute.For<IPublicadorEventosPedido>();
+    private readonly PedidoService _sut;
 
-    private readonly Table _table = new("Mesa 01");
-    private readonly Dish _dish = new("Burger Monolito", "Resolve tudo sozinho.", 34.90m, Category.Hamburgers);
+    private readonly Mesa _mesa = new("Mesa 01");
+    private readonly Prato _prato = new("Burger Monolito", "Resolve tudo sozinho.", 34.90m, Categoria.Hamburgueres);
 
-    public OrderServiceTests()
+    public PedidoServiceTests()
     {
-        _sut = new OrderService(_orders, _dishes, _tables, _comandas, _publisher,
-            new CreateOrderDtoValidator(), new UpdateOrderDtoValidator(), new CloseComandaDtoValidator(),
-            new ComandaQueryValidator());
-        _tables.GetByIdAsync(_table.Id).Returns(_table);
-        _dishes.GetByIdAsync(_dish.Id).Returns(_dish);
+        _sut = new PedidoService(_pedidos, _pratos, _mesas, _comandas, _publisher,
+            new CriarPedidoDtoValidator(), new AtualizarPedidoDtoValidator(), new FecharComandaDtoValidator(),
+            new ConsultaComandaValidator());
+        _mesas.ObterPorIdAsync(_mesa.Id).Returns(_mesa);
+        _pratos.ObterPorIdAsync(_prato.Id).Returns(_prato);
 
         // The service re-reads the order after saving; hand back what was added.
-        Order? saved = null;
-        _orders.AddAsync(Arg.Do<Order>(o => saved = o)).Returns(Task.CompletedTask);
-        _orders.GetByIdAsync(Arg.Any<Guid>()).Returns(_ => saved);
+        Pedido? saved = null;
+        _pedidos.AdicionarAsync(Arg.Do<Pedido>(o => saved = o)).Returns(Task.CompletedTask);
+        _pedidos.ObterPorIdAsync(Arg.Any<Guid>()).Returns(_ => saved);
     }
 
-    private CreateOrderDto Request(string customer = "Ana", Guid? dishId = null, Guid? tableId = null) =>
-        new(tableId ?? _table.Id, customer, [new OrderItemDto(dishId ?? _dish.Id, 1)]);
+    private CriarPedidoDto Request(string cliente = "Ana", Guid? pratoId = null, Guid? mesaId = null) =>
+        new(mesaId ?? _mesa.Id, cliente, [new ItemPedidoDto(pratoId ?? _prato.Id, 1)]);
 
     private async Task AssertNothingSavedOrPublished()
     {
-        await _orders.DidNotReceive().AddAsync(Arg.Any<Order>());
+        await _pedidos.DidNotReceive().AdicionarAsync(Arg.Any<Pedido>());
         _publisher.DidNotReceive().Publish(Arg.Any<string>(), Arg.Any<string>());
     }
 
     [Fact(DisplayName = "001/CA-03: pedido válido é gravado como recebido e publica order.created depois de gravar")]
     public async Task CreateAsync_ValidRequest_StagesEventThenSaves()
     {
-        var result = await _sut.CreateAsync(Request());
+        var result = await _sut.CriarAsync(Request());
 
-        Assert.Equal(OrderStatus.Created, result.Status);
-        Assert.Equal("Ana", result.CustomerName);
-        Assert.False(result.ComandaClosed);
+        Assert.Equal(StatusPedido.Criado, result.Status);
+        Assert.Equal("Ana", result.NomeCliente);
+        Assert.False(result.ComandaFechada);
         // Outbox (ADR 0031): the event is staged before the write that commits both.
         Received.InOrder(() =>
         {
             _publisher.Publish("order.created", result.Id.ToString());
-            _orders.AddAsync(Arg.Any<Order>());
+            _pedidos.AdicionarAsync(Arg.Any<Pedido>());
         });
     }
 
     [Fact(DisplayName = "001/RN-06: o nome da comanda é gravado sem espaços nas pontas")]
     public async Task CreateAsync_CustomerNameWithSpaces_IsTrimmed()
     {
-        var result = await _sut.CreateAsync(Request(customer: "  Ana  "));
+        var result = await _sut.CriarAsync(Request(cliente: "  Ana  "));
 
-        Assert.Equal("Ana", result.CustomerName);
+        Assert.Equal("Ana", result.NomeCliente);
     }
 
     [Theory(DisplayName = "001/CA-04: pedido sem nome de comanda é recusado")]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task CreateAsync_WithoutCustomerName_IsRejected(string customer)
+    public async Task CreateAsync_WithoutCustomerName_IsRejected(string cliente)
     {
-        var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.CreateAsync(Request(customer)));
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.CriarAsync(Request(cliente)));
 
         Assert.Equal("CustomerName", Assert.Single(ex.Errors).PropertyName);
 
@@ -85,9 +85,9 @@ public class OrderServiceTests
     [Fact(DisplayName = "001/CA-05: pedido com prato inativo é recusado com o nome do prato")]
     public async Task CreateAsync_InactiveDish_IsRejected()
     {
-        _dish.Disable();
+        _prato.Desativar();
 
-        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => _sut.CreateAsync(Request()));
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => _sut.CriarAsync(Request()));
 
         Assert.Equal("O prato Burger Monolito não está disponível.", ex.Message);
         await AssertNothingSavedOrPublished();
@@ -96,7 +96,7 @@ public class OrderServiceTests
     [Fact(DisplayName = "001/CA-05: pedido com prato inexistente é recusado")]
     public async Task CreateAsync_UnknownDish_IsRejected()
     {
-        var ex = await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreateAsync(Request(dishId: Guid.NewGuid())));
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => _sut.CriarAsync(Request(pratoId: Guid.NewGuid())));
 
         Assert.Equal("O prato informado não existe.", ex.Message);
 
@@ -106,7 +106,7 @@ public class OrderServiceTests
     [Fact(DisplayName = "001/RN-03: pedido para mesa inexistente é recusado")]
     public async Task CreateAsync_UnknownTable_IsRejected()
     {
-        var ex = await Assert.ThrowsAsync<NotFoundException>(() => _sut.CreateAsync(Request(tableId: Guid.NewGuid())));
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => _sut.CriarAsync(Request(mesaId: Guid.NewGuid())));
 
         Assert.Equal("A mesa informada não existe.", ex.Message);
 
@@ -114,48 +114,48 @@ public class OrderServiceTests
     }
 
     /// <summary>The comanda "Ana" with one order and one closure, as the service reports it.</summary>
-    private async Task<OrderResponseDto> ComandaWith(Order order, ComandaClosure closure)
+    private async Task<PedidoRespostaDto> ComandaWith(Pedido pedido, FechamentoComanda fechamento)
     {
-        _orders.GetByComandaAsync(_table.Id, "Ana").Returns([order]);
-        _comandas.GetAsync(_table.Id, "Ana").Returns(closure);
-        return Assert.Single(await _sut.GetComandaAsync(_table.Id, "Ana"));
+        _pedidos.ListarPorComandaAsync(_mesa.Id, "Ana").Returns([pedido]);
+        _comandas.GetAsync(_mesa.Id, "Ana").Returns(fechamento);
+        return Assert.Single(await _sut.ObterComandaAsync(_mesa.Id, "Ana"));
     }
 
     [Fact(DisplayName = "001/CA-08: pedido feito antes do fechamento pertence a uma comanda fechada")]
     public async Task GetComandaAsync_OrderBeforeClosure_IsClosed()
     {
-        var order = new Order(_table.Id, "Ana");
-        var closure = new ComandaClosure(_table.Id, "Ana");
+        var pedido = new Pedido(_mesa.Id, "Ana");
+        var fechamento = new FechamentoComanda(_mesa.Id, "Ana");
 
-        Assert.True((await ComandaWith(order, closure)).ComandaClosed);
+        Assert.True((await ComandaWith(pedido, fechamento)).ComandaFechada);
     }
 
     [Fact(DisplayName = "001/CA-08: pedido novo com o mesmo nome depois do fechamento abre comanda nova")]
     public async Task GetComandaAsync_OrderAfterClosure_IsOpen()
     {
-        var closure = new ComandaClosure(_table.Id, "Ana");
+        var fechamento = new FechamentoComanda(_mesa.Id, "Ana");
         // Entities stamp DateTime.UtcNow themselves, so wait for the next tick to get a later order.
         // Remove when time is injected (backlog: TimeProvider).
-        SpinWait.SpinUntil(() => DateTime.UtcNow > closure.ClosedAt);
-        var order = new Order(_table.Id, "Ana");
+        SpinWait.SpinUntil(() => DateTime.UtcNow > fechamento.FechadoEm);
+        var pedido = new Pedido(_mesa.Id, "Ana");
 
-        Assert.False((await ComandaWith(order, closure)).ComandaClosed);
+        Assert.False((await ComandaWith(pedido, fechamento)).ComandaFechada);
     }
 
     [Fact(DisplayName = "001/CA-08: fechar comanda sem nome é recusado")]
     public async Task CloseComandaAsync_WithoutCustomerName_IsRejected()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => _sut.CloseComandaAsync(new CloseComandaDto(_table.Id, " ")));
+        await Assert.ThrowsAsync<ValidationException>(() => _sut.FecharComandaAsync(new FecharComandaDto(_mesa.Id, " ")));
 
-        await _comandas.DidNotReceive().UpsertAsync(Arg.Any<Guid>(), Arg.Any<string>());
+        await _comandas.DidNotReceive().RegistrarFechamentoAsync(Arg.Any<Guid>(), Arg.Any<string>());
     }
 
     [Fact(DisplayName = "003/CA-02: pedido sem itens é recusado antes de ler o banco, sem gravar nem publicar")]
     public async Task CreateAsync_WithoutItems_IsRejectedBeforeReading()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => _sut.CreateAsync(new CreateOrderDto(_table.Id, "Ana", [])));
+        await Assert.ThrowsAsync<ValidationException>(() => _sut.CriarAsync(new CriarPedidoDto(_mesa.Id, "Ana", [])));
 
-        await _tables.DidNotReceive().GetByIdAsync(Arg.Any<Guid>());
+        await _mesas.DidNotReceive().ObterPorIdAsync(Arg.Any<Guid>());
         await AssertNothingSavedOrPublished();
     }
 
@@ -163,19 +163,19 @@ public class OrderServiceTests
     public async Task UpdateAsync_QuantityZero_IsRejected()
     {
         await Assert.ThrowsAsync<ValidationException>(() =>
-            _sut.UpdateAsync(Guid.NewGuid(), new UpdateOrderDto([new OrderItemDto(_dish.Id, 0)]), OrderActor.Kitchen));
+            _sut.AtualizarAsync(Guid.NewGuid(), new AtualizarPedidoDto([new ItemPedidoDto(_prato.Id, 0)]), AtorPedido.Kitchen));
 
-        await _orders.DidNotReceive().UpdateAsync(Arg.Any<Order>());
+        await _pedidos.DidNotReceive().AtualizarAsync(Arg.Any<Pedido>());
         _publisher.DidNotReceive().Publish(Arg.Any<string>(), Arg.Any<string>());
     }
 
     [Fact(DisplayName = "003/CA-09: alterar pedido inexistente devolve não encontrado em português")]
     public async Task UpdateAsync_UnknownOrder_IsNotFound()
     {
-        _orders.GetByIdAsync(Arg.Any<Guid>()).Returns((Order?)null);
+        _pedidos.ObterPorIdAsync(Arg.Any<Guid>()).Returns((Pedido?)null);
 
         var ex = await Assert.ThrowsAsync<NotFoundException>(() =>
-            _sut.UpdateAsync(Guid.NewGuid(), new UpdateOrderDto([new OrderItemDto(_dish.Id, 1)]), OrderActor.Kitchen));
+            _sut.AtualizarAsync(Guid.NewGuid(), new AtualizarPedidoDto([new ItemPedidoDto(_prato.Id, 1)]), AtorPedido.Kitchen));
 
         Assert.Equal("Pedido não encontrado.", ex.Message);
     }
@@ -183,14 +183,14 @@ public class OrderServiceTests
     [Fact(DisplayName = "003/CA-05: consultar comanda sem nome é recusado")]
     public async Task GetComandaAsync_WithoutCustomer_IsRejected()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => _sut.GetComandaAsync(_table.Id, " "));
+        await Assert.ThrowsAsync<ValidationException>(() => _sut.ObterComandaAsync(_mesa.Id, " "));
     }
 
     [Fact(DisplayName = "003/CA-05: fechar comanda grava o nome sem espaços nas pontas")]
     public async Task CloseComandaAsync_TrimsName()
     {
-        await _sut.CloseComandaAsync(new CloseComandaDto(_table.Id, "  Ana  "));
+        await _sut.FecharComandaAsync(new FecharComandaDto(_mesa.Id, "  Ana  "));
 
-        await _comandas.Received().UpsertAsync(_table.Id, "Ana");
+        await _comandas.Received().RegistrarFechamentoAsync(_mesa.Id, "Ana");
     }
 }

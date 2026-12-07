@@ -1,3 +1,5 @@
-namespace SoftwareHamgueria.Application.DTOs.Table;
+using System.Text.Json.Serialization;
 
-public record UpdateTableDto(string TableName);
+namespace SoftwareHamgueria.Application.DTOs.Mesa;
+
+public record AtualizarMesaDto([property: JsonPropertyName("tableName")] string Nome);
