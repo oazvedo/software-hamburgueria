@@ -8,12 +8,12 @@ export function useFecharComanda() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ tableId, customerName }: { tableId: string; customerName: string }) =>
-      fecharComanda(tableId, customerName),
-    onSuccess: (_data, { tableId, customerName }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.comanda(tableId, customerName) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.pedidosMesa(tableId) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.comandasMesa(tableId) })
+    mutationFn: ({ mesaId, nomeCliente }: { mesaId: string; nomeCliente: string }) =>
+      fecharComanda(mesaId, nomeCliente),
+    onSuccess: (_data, { mesaId, nomeCliente }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.comanda(mesaId, nomeCliente) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.pedidosMesa(mesaId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.comandasMesa(mesaId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.todosPedidos })
       queryClient.invalidateQueries({ queryKey: queryKeys.comandasEsquecidas })
       toast.success('Comanda fechada.')

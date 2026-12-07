@@ -89,9 +89,9 @@ export function validarAtualizarPedido(body: { itens?: ItemPedidoEntrada[] }): E
   return errors
 }
 
-export function validarComanda(tableField: string, nameField: string, tableId: unknown, name: unknown): Errors {
+export function validarComanda(tableField: string, nameField: string, mesaId: unknown, name: unknown): Errors {
   const errors: Errors = {}
-  tableChosen(errors, tableField, tableId)
+  tableChosen(errors, tableField, mesaId)
   comandaName(errors, nameField, name)
   return errors
 }

@@ -24,12 +24,12 @@ public class IsolationTests(HamgueriaApiFactory factory)
 
         // Other tests add their own rows to the shared database, so assert the seed is present and not duplicated
         // instead of counting everything.
-        var dishes = (await api.ListarPratosAsync()).Select(d => d.Nome).ToList();
+        var pratos = (await api.ListarPratosAsync()).Select(d => d.Nome).ToList();
         var tables = (await api.ListarMesasAsync()).Select(t => t.Nome).ToList();
 
-        Assert.Contains("Burger Monolito", dishes);
-        Assert.Contains("Pudim CI/CD", dishes);
-        Assert.Equal(dishes.Distinct().Count(), dishes.Count);
+        Assert.Contains("Burger Monolito", pratos);
+        Assert.Contains("Pudim CI/CD", pratos);
+        Assert.Equal(pratos.Distinct().Count(), pratos.Count);
         Assert.Equal(Enumerable.Range(1, 8).Select(i => $"Mesa {i:D2}"), tables.Order());
     }
 }

@@ -88,12 +88,13 @@
     `sh scripts/ui/gate.sh` → sai 0
 
 ## Fase 4: fechamento (PR 4)
-- [ ] **T11. Conferência dos nomes antigos**
+- [x] **T11. Conferência dos nomes antigos**
   - Arquivos: `scripts/dev/nomes-antigos.sh` (novo) e `scripts/dev/nomes-antigos.test.sh`
   - Cobre: CA-10
   - Verificação: `sh scripts/dev/nomes-antigos.test.sh` → `ok`; `sh scripts/dev/nomes-antigos.sh` → sai 0
+  - Roda no CI (job `frontend`, step "Nomes antigos"), para o CA-10 não depender de alguém lembrar
 
-- [ ] **T12. Docs e skills no padrão novo**
+- [x] **T12. Docs e skills no padrão novo**
   - Arquivos: `CLAUDE.md` (tira a nota de transição), `.claude/skills/dotnet-feature/**` e
     `.claude/skills/react-feature/**` (exemplos com `Pedido`, `IPedidoRepository`, `entities/pedido`),
     `docs/specs/README.md`, `docs/deploy/aws-ec2.md` (backup do volume antes do deploy desta versão)
@@ -103,6 +104,6 @@
 ## Backlog
 <!-- Achados da simplify e da revisão que ficam fora do escopo desta spec. Um item por linha, com o motivo. -->
 - A navegação do cabeçalho mostra `~/menu`, mas a rota agora é `/cardapio`. Trocar é mudança de texto de tela (RN-01): fica para uma spec de copy.
-- A tela inicial mostra `curl -X POST softwarehamgueria.com/api/order`, rota que deixou de existir na fase 3. Trocar para `/api/pedido` é texto de tela (RN-01): mesma spec de copy do item acima.
-- Tipos internos de resumo ainda com campos em inglês (`comanda.customerName`, `mesa.tableId` em `widgets/mesas-cozinha`, `pages/comandas-mesa`, variáveis do `useFecharComanda`). Não são contrato. Ficam para a T11 (o `nomes-antigos.sh` aponta).
+- A tela inicial mostra `curl -X POST softwarehamgueria.com/api/order`, rota que deixou de existir na fase 3. Trocar para `/api/pedido` é texto de tela (RN-01): mesma spec de copy do item acima. Os dois viraram candidato em `docs/specs/README.md`, e o `nomes-antigos.sh` deixa a `HomePage` de fora até lá.
+- Tipos internos de resumo ainda com campos em inglês (`comanda.customerName`, `mesa.tableId` em `widgets/mesas-cozinha`, `pages/comandas-mesa`, variáveis do `useFecharComanda`). Resolvido na T11.
 - `SoftwareHamgueria.API.http` ainda é o `weatherforecast` do modelo do .NET: não cita nenhuma rota do Hamgueria.

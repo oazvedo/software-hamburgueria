@@ -8,9 +8,9 @@ import { formatCurrency } from '@/shared/lib/formatCurrency'
 import { cn } from '@/shared/lib/cn'
 
 export function ComandaPage() {
-  const params = useParams<{ tableId: string; customerName: string }>()
-  const customerName = params.customerName ? decodeURIComponent(params.customerName) : undefined
-  const { data: pedidos, isLoading, isFetching } = useComanda(params.tableId, customerName)
+  const params = useParams<{ mesaId: string; nomeCliente: string }>()
+  const nomeCliente = params.nomeCliente ? decodeURIComponent(params.nomeCliente) : undefined
+  const { data: pedidos, isLoading, isFetching } = useComanda(params.mesaId, nomeCliente)
   const close = useFecharComanda()
 
   const sorted = [...(pedidos ?? [])].sort(
@@ -18,7 +18,7 @@ export function ComandaPage() {
   )
   const grandTotal = sorted.reduce((sum, o) => sum + totalPedido(o), 0)
   const inProduction = sorted.filter((o) => !estaFinalizado(o.status)).length
-  const tableName = sorted[0]?.nomeMesa
+  const nomeMesa = sorted[0]?.nomeMesa
   const closed = comandaEstaFechada(sorted)
 
   return (
@@ -33,7 +33,7 @@ export function ComandaPage() {
             </p>
             <div className="mt-1 flex items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                {customerName}
+                {nomeCliente}
               </h1>
               {closed && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -42,7 +42,7 @@ export function ComandaPage() {
                 </span>
               )}
             </div>
-            {tableName && <p className="mt-1 text-sm text-muted-foreground">{tableName}</p>}
+            {nomeMesa && <p className="mt-1 text-sm text-muted-foreground">{nomeMesa}</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
             {inProduction > 0 && (
@@ -52,20 +52,20 @@ export function ComandaPage() {
               </span>
             )}
             <div className="flex items-center gap-2">
-              {params.tableId && (
+              {params.mesaId && (
                 <Button asChild size="sm" variant="ghost">
-                  <Link to={`/comandas/${params.tableId}`}>
+                  <Link to={`/comandas/${params.mesaId}`}>
                     <LayoutGrid />
                     Todas as comandas da mesa
                   </Link>
                 </Button>
               )}
-              {!closed && sorted.length > 0 && params.tableId && customerName && (
+              {!closed && sorted.length > 0 && params.mesaId && nomeCliente && (
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={close.isPending}
-                  onClick={() => close.mutate({ tableId: params.tableId!, customerName })}
+                  onClick={() => close.mutate({ mesaId: params.mesaId!, nomeCliente })}
                 >
                   <Lock />
                   Fechar comanda

@@ -4,8 +4,9 @@
 com IA seguindo um fluxo spec-driven (metodologia de `oazvedo/spec-driven-study`).
 Documentação em PT-BR. **Nomes de domínio em português, sem acento, com sufixo técnico em inglês** (`Pedido`,
 `IPedidoRepository`, `CriarAsync`); auditoria, telemetria, jobs, outbox e a fila RabbitMQ ficam em inglês (ADR 0032).
-Migração do código antigo na spec 027: até ela terminar, siga o nome que já está no arquivo. Textos de interface em
-português.
+Rotas (`/api/pedido`), JSON e banco (`Pedidos`, `NomeCliente`) também em português. Nome antigo que sobrar no código é
+apontado por `sh scripts/dev/nomes-antigos.sh`, que roda no CI (exceção só com `nome-antigo: <motivo>` na linha). Textos de interface
+em português.
 
 ## Antes de qualquer coisa
 1. Leia os ADRs em `docs/adr/` (índice em `docs/adr/README.md`). **Eles são lei.** Se uma tarefa exigir
@@ -166,7 +167,7 @@ dotnet run --project backend/src/SoftwareHamgueria.API      # :5262, aplica migr
 
 # Testes do servidor (Microsoft.Testing.Platform via global.json: --solution/--project e --filter-class)
 dotnet test --solution backend/SoftwareHamgueria.slnx                                        # tudo (~10 s, Docker ligado)
-dotnet test --project backend/tests/SoftwareHamgueria.UnitTests --filter-class "*.OrderServiceTests"   # uma classe
+dotnet test --project backend/tests/SoftwareHamgueria.UnitTests --filter-class "*.PedidoServiceTests"   # uma classe
 
 # Migration nova
 dotnet ef migrations add <Nome> -p backend/src/SoftwareHamgueria.Infrastructure -s backend/src/SoftwareHamgueria.API

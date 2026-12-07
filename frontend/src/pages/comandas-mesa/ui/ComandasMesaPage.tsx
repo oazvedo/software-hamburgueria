@@ -8,11 +8,11 @@ import { Button, Spinner } from '@/shared/ui/shadcn'
 import { formatCurrency } from '@/shared/lib/formatCurrency'
 import { cn } from '@/shared/lib/cn'
 
-function ComandaRow({ tableId, comanda, mine }: { tableId: string; comanda: ResumoComanda; mine: boolean }) {
+function ComandaRow({ mesaId, comanda, mine }: { mesaId: string; comanda: ResumoComanda; mine: boolean }) {
   return (
     <li>
       <Link
-        to={`/comanda/${tableId}/${encodeURIComponent(comanda.customerName)}`}
+        to={`/comanda/${mesaId}/${encodeURIComponent(comanda.nomeCliente)}`}
         className={cn(
           'flex items-center gap-3 rounded-xl border bg-card px-4 py-3 transition-colors hover:bg-secondary/60',
           mine ? 'border-brand/50' : 'border-border',
@@ -21,7 +21,7 @@ function ComandaRow({ tableId, comanda, mine }: { tableId: string; comanda: Resu
       >
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="truncate font-medium text-foreground">{comanda.customerName}</span>
+            <span className="truncate font-medium text-foreground">{comanda.nomeCliente}</span>
             {mine && <span className="text-xs text-brand">sua comanda</span>}
             {comanda.closed ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
@@ -53,15 +53,15 @@ function ComandaRow({ tableId, comanda, mine }: { tableId: string; comanda: Resu
 
 /** Every comanda of a table, open first, each leading to its detail (spec 007). */
 export function ComandasMesaPage() {
-  const { tableId = '' } = useParams<{ tableId: string }>()
-  const { data: pedidos, isLoading } = usePedidosMesa(tableId)
+  const { mesaId = '' } = useParams<{ mesaId: string }>()
+  const { data: pedidos, isLoading } = usePedidosMesa(mesaId)
   const myTable = usePedidoStore((s) => s.mesaId)
   const myName = usePedidoStore((s) => s.nomeCliente.trim())
 
   const comandas = resumirComandas(pedidos ?? [])
   const open = comandas.filter((c) => !c.closed).length
   const tableTotal = comandas.reduce((sum, c) => sum + c.total, 0)
-  const tableName = pedidos?.[0]?.nomeMesa
+  const nomeMesa = pedidos?.[0]?.nomeMesa
 
   return (
     <div className="flex min-h-full flex-col">
@@ -72,7 +72,7 @@ export function ComandasMesaPage() {
             <Users aria-hidden="true" className="size-3.5" />
             Comandas da mesa
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{tableName ?? 'Mesa'}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{nomeMesa ?? 'Mesa'}</h1>
         </div>
 
         {isLoading && (
@@ -106,10 +106,10 @@ export function ComandasMesaPage() {
             <ul className="flex flex-col gap-2" aria-label="Comandas da mesa">
               {comandas.map((comanda) => (
                 <ComandaRow
-                  key={comanda.customerName}
-                  tableId={tableId}
+                  key={comanda.nomeCliente}
+                  mesaId={mesaId}
                   comanda={comanda}
-                  mine={myTable === tableId && myName === comanda.customerName}
+                  mine={myTable === mesaId && myName === comanda.nomeCliente}
                 />
               ))}
             </ul>
@@ -129,8 +129,8 @@ export function ComandasMesaPage() {
   )
 }
 
-/** The old "/mesa/:tableId" address now lists the comandas (spec 007, CA-06). */
+/** The old "/mesa/:mesaId" address now lists the comandas (spec 007, CA-06). */
 export function LegacyTableRedirect() {
-  const { tableId = '' } = useParams<{ tableId: string }>()
-  return <Navigate to={`/comandas/${tableId}`} replace />
+  const { mesaId = '' } = useParams<{ mesaId: string }>()
+  return <Navigate to={`/comandas/${mesaId}`} replace />
 }

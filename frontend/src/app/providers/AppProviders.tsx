@@ -8,8 +8,8 @@ import { ThemeProvider } from '@/app/providers/ThemeProvider'
 
 /** Keeps the audit author (the comanda name) in step with the cart (ADR 0027). */
 function AuditAuthorSync() {
-  const customerName = usePedidoStore((s) => s.nomeCliente)
-  useEffect(() => setAuditAuthor(customerName), [customerName])
+  const nomeCliente = usePedidoStore((s) => s.nomeCliente)
+  useEffect(() => setAuditAuthor(nomeCliente), [nomeCliente])
   return null
 }
 

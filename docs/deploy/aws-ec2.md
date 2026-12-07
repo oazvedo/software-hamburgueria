@@ -90,6 +90,10 @@ docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U hamguer
 ```
 Guarde o arquivo fora da instância (ex.: S3). Um snapshot do volume EBS também serve.
 
+**Versão da spec 027 (nomes em português):** a migration `RenomearParaPortugues` renomeia tabelas e colunas no primeiro
+startup. Faça o `pg_dump` antes desse deploy. A API e a tela mudam de contrato juntas (`/api/order` vira `/api/pedido`):
+suba as duas na mesma publicação, e quem estiver com a tela antiga aberta precisa recarregar a página.
+
 ## 8. Logs e diagnóstico
 ```bash
 docker compose -f docker-compose.prod.yml logs -f api        # ou web, postgres, rabbitmq

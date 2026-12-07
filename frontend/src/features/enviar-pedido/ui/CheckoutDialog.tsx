@@ -31,13 +31,13 @@ export function CheckoutDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const tableId = usePedidoStore((s) => s.mesaId)
+  const mesaId = usePedidoStore((s) => s.mesaId)
   const items = usePedidoStore((s) => s.itens)
   const persistedName = usePedidoStore((s) => s.nomeCliente)
   const setCustomerName = usePedidoStore((s) => s.setCustomerName)
 
   const { data: mesas } = useMesas()
-  const { data: comandas, isLoading } = useComandasMesa(tableId ?? undefined, open)
+  const { data: comandas, isLoading } = useComandasMesa(mesaId ?? undefined, open)
   const submit = useEnviarPedido()
   const navigate = useNavigate()
 
@@ -66,7 +66,7 @@ export function CheckoutDialog({
   const existing = comandas ?? []
   const creatingNew = choice === NEW || existing.length === 0
   const finalName = creatingNew ? newName.trim() : choice
-  const tableName = mesas?.find((t) => t.id === tableId)?.nome ?? tableId
+  const nomeMesa = mesas?.find((t) => t.id === mesaId)?.nome ?? mesaId
 
   // Server refusals per field (spec 003, CA-11): the name under its input, everything else listed by dish.
   const errors = fieldErrors(submit.error)
@@ -81,14 +81,14 @@ export function CheckoutDialog({
 
   const total = items.reduce((sum, i) => sum + i.preco * i.quantidade, 0)
   const preview = {
-    mesa: tableName,
+    mesa: nomeMesa,
     comanda: finalName || '???',
     itens: items.length,
     total: formatCurrency(total),
   }
 
   const handleConfirm = () => {
-    if (!finalName || !tableId) return
+    if (!finalName || !mesaId) return
     setCustomerName(finalName)
     submit.mutate(undefined, {
       onSuccess: (pedido) => {

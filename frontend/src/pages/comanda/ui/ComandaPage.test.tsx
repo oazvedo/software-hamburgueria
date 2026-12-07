@@ -9,7 +9,7 @@ describe('comanda', () => {
     await criarPedido({ mesaId: 't1', nomeCliente: 'Bia', itens: [{ pratoId: 'd4', quantidade: 1 }] })
     await fecharComanda('t1', 'Bia')
 
-    renderWithProviders(<ComandaPage />, { route: '/comanda/t1/Bia', path: '/comanda/:tableId/:customerName' })
+    renderWithProviders(<ComandaPage />, { route: '/comanda/t1/Bia', path: '/comanda/:mesaId/:nomeCliente' })
 
     const hint = await screen.findByText('Comanda fechada. Para pedir de novo, abra uma nova pelo cardápio.')
     expect(hint.className).not.toContain('font-mono')

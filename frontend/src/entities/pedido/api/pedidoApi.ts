@@ -106,35 +106,35 @@ function listRefetchInterval(list: PedidoResposta[] | undefined): number | false
 }
 
 /** Polls every order in a comanda; stops once all of them are terminal. */
-export function useComanda(tableId: string | undefined, customer: string | undefined) {
+export function useComanda(mesaId: string | undefined, customer: string | undefined) {
   return useQuery({
-    queryKey: queryKeys.comanda(tableId ?? '', customer ?? ''),
-    queryFn: () => obterComanda(tableId as string, customer as string),
-    enabled: Boolean(tableId && customer),
+    queryKey: queryKeys.comanda(mesaId ?? '', customer ?? ''),
+    queryFn: () => obterComanda(mesaId as string, customer as string),
+    enabled: Boolean(mesaId && customer),
     refetchInterval: (query) => listRefetchInterval(query.state.data),
   })
 }
 
 /** Polls every order at a table (all comandas); stops once all are terminal. */
-export function usePedidosMesa(tableId: string | undefined) {
+export function usePedidosMesa(mesaId: string | undefined) {
   return useQuery({
-    queryKey: queryKeys.pedidosMesa(tableId ?? ''),
-    queryFn: () => listarPedidosDaMesa(tableId as string),
-    enabled: Boolean(tableId),
+    queryKey: queryKeys.pedidosMesa(mesaId ?? ''),
+    queryFn: () => listarPedidosDaMesa(mesaId as string),
+    enabled: Boolean(mesaId),
     refetchInterval: (query) => listRefetchInterval(query.state.data),
   })
 }
 
 /** Distinct OPEN comanda names at a table (for the checkout dropdown). */
-export function useComandasMesa(tableId: string | undefined, enabled: boolean) {
+export function useComandasMesa(mesaId: string | undefined, enabled: boolean) {
   return useQuery({
-    queryKey: queryKeys.comandasMesa(tableId ?? ''),
+    queryKey: queryKeys.comandasMesa(mesaId ?? ''),
     queryFn: async () => {
-      const pedidos = await listarPedidosDaMesa(tableId as string)
+      const pedidos = await listarPedidosDaMesa(mesaId as string)
       const openNames = new Set(pedidos.filter((o) => !o.comandaFechada).map((o) => o.nomeCliente))
       return [...openNames].sort((a, b) => a.localeCompare(b))
     },
-    enabled: Boolean(tableId) && enabled,
+    enabled: Boolean(mesaId) && enabled,
     staleTime: 0,
   })
 }

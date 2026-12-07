@@ -12,8 +12,8 @@ describe('JSON do pedido', () => {
 
     expect(json).toEqual({
       comanda: 'Ana',
-      tableId: 't1',
-      items: [{ dishId: 'd4', dish: 'Burger Monolito', category: 'Hamburgueres', quantity: 2, unitPrice: 34.9, obs: 'sem cebola' }],
+      tableId: 't1', // nome-antigo: chave mostrada no painel JSON (spec 027 RN-01)
+      items: [{ dishId: 'd4', dish: 'Burger Monolito', category: 'Hamburgueres', quantity: 2, unitPrice: 34.9, obs: 'sem cebola' }], // nome-antigo: texto do painel JSON (RN-01)
       total: 69.8,
     })
   })

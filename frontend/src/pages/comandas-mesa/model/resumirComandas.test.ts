@@ -25,7 +25,7 @@ describe('resumo das comandas da mesa', () => {
       pedido('Ana', '2026-10-31T11:30:00Z', { status: 'Pronto' }),
     ])
 
-    expect(result.map((c) => c.customerName)).toEqual(['Bia', 'Ana', 'Caio'])
+    expect(result.map((c) => c.nomeCliente)).toEqual(['Bia', 'Ana', 'Caio'])
     expect(result[1]).toMatchObject({ pedidos: 2, inProduction: 1, total: 40, closed: false })
     expect(result[2].closed).toBe(true)
   })
@@ -41,6 +41,6 @@ describe('resumo das comandas da mesa', () => {
       pedido('Caio', '2026-10-31T12:00:00.123456Z'),
     ])
 
-    expect(result.map((c) => c.customerName)).toEqual(['Bia', 'Caio', 'Ana'])
+    expect(result.map((c) => c.nomeCliente)).toEqual(['Bia', 'Caio', 'Ana'])
   })
 })

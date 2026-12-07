@@ -27,7 +27,7 @@ interface ComandaSalva {
 export function migrarComandaSalva(salvo: unknown, versao: number): ComandaSalva {
   const estado = (salvo ?? {}) as Record<string, unknown>
   if (versao >= 1) return { mesaId: (estado.mesaId as string | null) ?? null, nomeCliente: (estado.nomeCliente as string) ?? '' }
-  return { mesaId: (estado.tableId as string | null) ?? null, nomeCliente: (estado.customerName as string) ?? '' }
+  return { mesaId: (estado.mesaId as string | null) ?? null, nomeCliente: (estado.nomeCliente as string) ?? '' }
 }
 
 export const usePedidoStore = create<OrderState>()(

@@ -5,12 +5,12 @@ import { problemMessage } from '@/shared/api/problem'
 import { queryKeys } from '@/shared/api/queryKeys'
 
 /** The customer's own changes to an order made on this device (spec 015). */
-export function useAlterarProprioPedido(orderId: string) {
+export function useAlterarProprioPedido(pedidoId: string) {
   const queryClient = useQueryClient()
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.pedido(orderId) })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.pedido(pedidoId) })
 
   const cancel = useMutation({
-    mutationFn: () => cancelarPedido(orderId),
+    mutationFn: () => cancelarPedido(pedidoId),
     onSuccess: () => {
       refresh()
       toast.success('Pedido cancelado. A cozinha não vai prepará-lo.')
@@ -19,7 +19,7 @@ export function useAlterarProprioPedido(orderId: string) {
   })
 
   const update = useMutation({
-    mutationFn: (itens: Array<{ pratoId: string; quantidade: number; observacao?: string }>) => atualizarPedido(orderId, itens),
+    mutationFn: (itens: Array<{ pratoId: string; quantidade: number; observacao?: string }>) => atualizarPedido(pedidoId, itens),
     onSuccess: () => {
       refresh()
       toast.success('Pedido alterado. A cozinha já recebeu a nova versão.')

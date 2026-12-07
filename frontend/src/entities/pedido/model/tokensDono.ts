@@ -11,14 +11,14 @@ function load(): Record<string, string> {
   }
 }
 
-export function salvarTokenDono(orderId: string, token: string): void {
+export function salvarTokenDono(pedidoId: string, token: string): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...load(), [orderId]: token }))
+    localStorage.setItem(KEY, JSON.stringify({ ...load(), [pedidoId]: token }))
   } catch {
     // Private mode or full storage: the order still exists; only changing it later needs the kitchen.
   }
 }
 
-export function tokenDonoDe(orderId: string): string | undefined {
-  return load()[orderId]
+export function tokenDonoDe(pedidoId: string): string | undefined {
+  return load()[pedidoId]
 }

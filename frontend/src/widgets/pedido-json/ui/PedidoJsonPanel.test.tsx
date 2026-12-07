@@ -17,7 +17,7 @@ describe('painel JSON', () => {
     expect(jsonText()).not.toContain(burger.nome)
 
     act(() => usePedidoStore.getState().addDish(burger))
-    expect(jsonText()).toContain(`"dish": "${burger.nome}"`)
+    expect(jsonText()).toContain(`"dish": "${burger.nome}"`) // nome-antigo: chave mostrada no painel JSON (RN-01)
     expect(jsonText()).toContain('"quantity": 1')
 
     await userEvent.click(screen.getByRole('button', { name: 'Aumentar' }))
