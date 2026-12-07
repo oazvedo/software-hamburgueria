@@ -1,13 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
-using SoftwareHamgueria.Application.DTOs.Dish;
-using SoftwareHamgueria.Application.DTOs.Table;
+using SoftwareHamgueria.Application.DTOs.Prato;
+using SoftwareHamgueria.Application.DTOs.Mesa;
 using SoftwareHamgueria.Domain.Entities;
 using SoftwareHamgueria.FunctionalTests.Infrastructure;
 
 namespace SoftwareHamgueria.FunctionalTests;
 
-public class DishTableEndpointsTests(HamgueriaApiFactory factory)
+public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
 {
     private async Task<ApiClient> AdminAsync()
     {
@@ -20,30 +20,30 @@ public class DishTableEndpointsTests(HamgueriaApiFactory factory)
     public async Task PostDish_Invalid_Returns400AndMenuUnchanged()
     {
         var admin = await AdminAsync();
-        var before = (await admin.GetDishesAsync()).Count;
+        var before = (await admin.ListarPratosAsync()).Count;
 
         var response = await admin.Http.PostAsJsonAsync("/api/dish",
-            new CreateDishDto(" ", new string('d', 1001), -1, Category.Drinks), admin.Json);
+            new CriarPratoDto(" ", new string('d', 1001), -1, Categoria.Bebidas), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await admin.ReadProblemAsync(response);
         Assert.Equal(ProblemBody.Validation, problem.Type);
         Assert.Equal(["description", "name", "price"], problem.Errors!.Keys.Order());
-        Assert.Equal(before, (await admin.GetDishesAsync()).Count);
+        Assert.Equal(before, (await admin.ListarPratosAsync()).Count);
     }
 
     [Fact(DisplayName = "003/CA-07: alterar prato com preço zero ou nome de 201 caracteres é recusado e o prato não muda")]
     public async Task PutDish_Invalid_Returns400AndDishUnchanged()
     {
         var admin = await AdminAsync();
-        var dish = (await admin.GetDishesAsync())[0];
+        var prato = (await admin.ListarPratosAsync())[0];
 
-        var response = await admin.Http.PutAsJsonAsync($"/api/dish/{dish.Id}",
-            new UpdateDishDto(new string('a', 201), dish.Description, 0, dish.Category), admin.Json);
+        var response = await admin.Http.PutAsJsonAsync($"/api/dish/{prato.Id}",
+            new AtualizarPratoDto(new string('a', 201), prato.Descricao, 0, prato.Categoria), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["name", "price"], (await admin.ReadProblemAsync(response)).Errors!.Keys.Order());
-        Assert.Equal(dish.Name, (await admin.GetDishesAsync()).Single(d => d.Id == dish.Id).Name);
+        Assert.Equal(prato.Nome, (await admin.ListarPratosAsync()).Single(d => d.Id == prato.Id).Nome);
     }
 
     [Fact(DisplayName = "003/CA-07: prato com categoria fora do cardápio é recusado")]
@@ -62,13 +62,13 @@ public class DishTableEndpointsTests(HamgueriaApiFactory factory)
     public async Task PostDish_Valid_Returns201()
     {
         var admin = await AdminAsync();
-        var name = $"Prato {Guid.NewGuid():N}";
+        var nome = $"Prato {Guid.NewGuid():N}";
 
         var response = await admin.Http.PostAsJsonAsync("/api/dish",
-            new CreateDishDto($"  {name}  ", "x", 10, Category.Starters), admin.Json);
+            new CriarPratoDto($"  {nome}  ", "x", 10, Categoria.Entradas), admin.Json);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(name, (await admin.ReadAsync<DishResponseDto>(response))!.Name);
+        Assert.Equal(nome, (await admin.ReadAsync<PratoRespostaDto>(response))!.Nome);
     }
 
     [Fact(DisplayName = "003/CA-07: cadastrar prato sem login é negado no formato padrão")]
@@ -76,7 +76,7 @@ public class DishTableEndpointsTests(HamgueriaApiFactory factory)
     {
         var api = factory.CreateApiClient();
 
-        var response = await api.Http.PostAsJsonAsync("/api/dish", new CreateDishDto("x", "x", 1, Category.Drinks), api.Json);
+        var response = await api.Http.PostAsJsonAsync("/api/dish", new CriarPratoDto("x", "x", 1, Categoria.Bebidas), api.Json);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(ProblemBody.Unauthorized, (await api.ReadProblemAsync(response)).Type);
@@ -88,25 +88,25 @@ public class DishTableEndpointsTests(HamgueriaApiFactory factory)
     public async Task PostTable_Invalid_Returns400AndTablesUnchanged(int length)
     {
         var admin = await AdminAsync();
-        var before = (await admin.GetTablesAsync()).Count;
+        var before = (await admin.ListarMesasAsync()).Count;
 
-        var response = await admin.Http.PostAsJsonAsync("/api/table", new CreateTableDto(new string('m', length)), admin.Json);
+        var response = await admin.Http.PostAsJsonAsync("/api/table", new CriarMesaDto(new string('m', length)), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["tableName"], (await admin.ReadProblemAsync(response)).Errors!.Keys);
-        Assert.Equal(before, (await admin.GetTablesAsync()).Count);
+        Assert.Equal(before, (await admin.ListarMesasAsync()).Count);
     }
 
     [Fact(DisplayName = "003/CA-08: alterar mesa com nome vazio é recusado e a mesa não muda")]
     public async Task PutTable_Invalid_Returns400()
     {
         var admin = await AdminAsync();
-        var table = (await admin.GetTablesAsync())[0];
+        var mesa = (await admin.ListarMesasAsync())[0];
 
-        var response = await admin.Http.PutAsJsonAsync($"/api/table/{table.Id}", new UpdateTableDto(""), admin.Json);
+        var response = await admin.Http.PutAsJsonAsync($"/api/table/{mesa.Id}", new AtualizarMesaDto(""), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(table.TableName, (await admin.GetTablesAsync()).Single(t => t.Id == table.Id).TableName);
+        Assert.Equal(mesa.Nome, (await admin.ListarMesasAsync()).Single(t => t.Id == mesa.Id).Nome);
     }
 
     [Fact(DisplayName = "003/CA-09: alterar mesa inexistente devolve não encontrado em português")]
@@ -114,7 +114,7 @@ public class DishTableEndpointsTests(HamgueriaApiFactory factory)
     {
         var admin = await AdminAsync();
 
-        var response = await admin.Http.PutAsJsonAsync($"/api/table/{Guid.NewGuid()}", new UpdateTableDto("Mesa X"), admin.Json);
+        var response = await admin.Http.PutAsJsonAsync($"/api/table/{Guid.NewGuid()}", new AtualizarMesaDto("Mesa X"), admin.Json);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("Mesa não encontrada.", (await admin.ReadProblemAsync(response)).Detail);

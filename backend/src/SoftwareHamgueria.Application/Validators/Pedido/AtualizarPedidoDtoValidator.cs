@@ -1,12 +1,12 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 
-namespace SoftwareHamgueria.Application.Validators.Order;
+namespace SoftwareHamgueria.Application.Validators.Pedido;
 
-public class UpdateOrderDtoValidator : AbstractValidator<UpdateOrderDto>
+public class AtualizarPedidoDtoValidator : AbstractValidator<AtualizarPedidoDto>
 {
-    public UpdateOrderDtoValidator()
+    public AtualizarPedidoDtoValidator()
     {
-        RuleFor(x => x.Items).Custom(OrderItemsRules.Validate);
+        RuleFor(x => x.Itens).Custom(ItensPedidoRules.Validate);
     }
 }

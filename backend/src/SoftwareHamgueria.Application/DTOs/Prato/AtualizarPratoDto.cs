@@ -1,5 +1,10 @@
+using System.Text.Json.Serialization;
 using SoftwareHamgueria.Domain.Entities;
 
-namespace SoftwareHamgueria.Application.DTOs.Dish;
+namespace SoftwareHamgueria.Application.DTOs.Prato;
 
-public record UpdateDishDto(string Name, string Description, double Price, Category Category);
+public record AtualizarPratoDto(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("description")] string Descricao,
+    [property: JsonPropertyName("price")] double Preco,
+    [property: JsonPropertyName("category")] Categoria Categoria);

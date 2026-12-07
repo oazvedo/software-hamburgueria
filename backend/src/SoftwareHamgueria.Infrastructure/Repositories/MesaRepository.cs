@@ -5,23 +5,23 @@ using SoftwareHamgueria.Infrastructure.Data;
 
 namespace SoftwareHamgueria.Infrastructure.Repositories;
 
-public class TableRepository(AppDbContext context) : ITableRepository
+public class MesaRepository(AppDbContext context) : IMesaRepository
 {
-    public async Task AddAsync(Table table)
+    public async Task AdicionarAsync(Mesa mesa)
     {
-        await context.Tables.AddAsync(table);
+        await context.Mesas.AddAsync(mesa);
         await context.SaveChangesAsync();
     }
 
-    public async Task UpdateAsync(Table table)
+    public async Task AtualizarAsync(Mesa mesa)
     {
-        context.Tables.Update(table);
+        context.Mesas.Update(mesa);
         await context.SaveChangesAsync();
     }
 
-    public Task<Table?> GetByIdAsync(Guid id) =>
-        context.Tables.FirstOrDefaultAsync(t => t.Id == id);
+    public Task<Mesa?> ObterPorIdAsync(Guid id) =>
+        context.Mesas.FirstOrDefaultAsync(t => t.Id == id);
 
-    public async Task<IEnumerable<Table>> GetAllAsync() =>
-        await context.Tables.ToListAsync();
+    public async Task<IEnumerable<Mesa>> ListarAsync() =>
+        await context.Mesas.ToListAsync();
 }

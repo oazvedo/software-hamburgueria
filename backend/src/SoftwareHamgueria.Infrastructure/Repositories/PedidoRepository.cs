@@ -5,45 +5,45 @@ using SoftwareHamgueria.Infrastructure.Data;
 
 namespace SoftwareHamgueria.Infrastructure.Repositories;
 
-public class OrderRepository(AppDbContext context) : IOrderRepository
+public class PedidoRepository(AppDbContext context) : IPedidoRepository
 {
-    public async Task AddAsync(Order order)
+    public async Task AdicionarAsync(Pedido pedido)
     {
-        await context.Orders.AddAsync(order);
+        await context.Pedidos.AddAsync(pedido);
         await context.SaveChangesAsync();
     }
 
-    public async Task UpdateAsync(Order order)
+    public async Task AtualizarAsync(Pedido pedido)
     {
-        context.Orders.Update(order);
+        context.Pedidos.Update(pedido);
         await context.SaveChangesAsync();
     }
 
-    public Task<Order?> GetByIdAsync(Guid id) =>
-        context.Orders
-            .Include(o => o.Table)
-            .Include(o => o.Items).ThenInclude(i => i.Dish)
+    public Task<Pedido?> ObterPorIdAsync(Guid id) =>
+        context.Pedidos
+            .Include(o => o.Mesa)
+            .Include(o => o.Itens).ThenInclude(i => i.Prato)
             .FirstOrDefaultAsync(o => o.Id == id);
 
-    public async Task<IEnumerable<Order>> GetAllAsync() =>
-        await context.Orders
-            .Include(o => o.Table)
-            .Include(o => o.Items).ThenInclude(i => i.Dish)
+    public async Task<IEnumerable<Pedido>> ListarAsync() =>
+        await context.Pedidos
+            .Include(o => o.Mesa)
+            .Include(o => o.Itens).ThenInclude(i => i.Prato)
             .ToListAsync();
 
-    public async Task<IEnumerable<Order>> GetByComandaAsync(Guid tableId, string customerName) =>
-        await context.Orders
-            .Include(o => o.Table)
-            .Include(o => o.Items).ThenInclude(i => i.Dish)
-            .Where(o => o.TableId == tableId && o.CustomerName.ToLower() == customerName.ToLower())
-            .OrderBy(o => o.CreatedAt)
+    public async Task<IEnumerable<Pedido>> ListarPorComandaAsync(Guid mesaId, string nomeCliente) =>
+        await context.Pedidos
+            .Include(o => o.Mesa)
+            .Include(o => o.Itens).ThenInclude(i => i.Prato)
+            .Where(o => o.MesaId == mesaId && o.NomeCliente.ToLower() == nomeCliente.ToLower())
+            .OrderBy(o => o.CriadoEm)
             .ToListAsync();
 
-    public async Task<IEnumerable<Order>> GetByTableAsync(Guid tableId) =>
-        await context.Orders
-            .Include(o => o.Table)
-            .Include(o => o.Items).ThenInclude(i => i.Dish)
-            .Where(o => o.TableId == tableId)
-            .OrderBy(o => o.CreatedAt)
+    public async Task<IEnumerable<Pedido>> ListarPorMesaAsync(Guid mesaId) =>
+        await context.Pedidos
+            .Include(o => o.Mesa)
+            .Include(o => o.Itens).ThenInclude(i => i.Prato)
+            .Where(o => o.MesaId == mesaId)
+            .OrderBy(o => o.CriadoEm)
             .ToListAsync();
 }

@@ -5,12 +5,18 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Infrastructure.Data.Configurations;
 
-public class ComandaClosureConfiguration : IEntityTypeConfiguration<ComandaClosure>
+public class FechamentoComandaConfiguration : IEntityTypeConfiguration<FechamentoComanda>
 {
-    public void Configure(EntityTypeBuilder<ComandaClosure> builder)
+    public void Configure(EntityTypeBuilder<FechamentoComanda> builder)
     {
         builder.HasKey(c => c.Id);
-        builder.Property(c => c.CustomerName).IsRequired().HasMaxLength(Limits.CustomerName);
-        builder.HasIndex(c => new { c.TableId, c.CustomerName }).IsUnique();
+        builder.Property(c => c.NomeCliente).IsRequired().HasMaxLength(Limits.NomeCliente);
+        builder.HasIndex(c => new { c.MesaId, c.NomeCliente }).IsUnique();
+
+        // Nomes antigos na base até a migration de renomeação (spec 007, T08).
+        builder.ToTable("ComandaClosures");
+        builder.Property(c => c.MesaId).HasColumnName("TableId");
+        builder.Property(c => c.NomeCliente).HasColumnName("CustomerName");
+        builder.Property(c => c.FechadoEm).HasColumnName("ClosedAt");
     }
 }

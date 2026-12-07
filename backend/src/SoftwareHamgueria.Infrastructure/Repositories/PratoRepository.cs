@@ -5,23 +5,23 @@ using SoftwareHamgueria.Infrastructure.Data;
 
 namespace SoftwareHamgueria.Infrastructure.Repositories;
 
-public class DishRepository(AppDbContext context) : IDishRepository
+public class PratoRepository(AppDbContext context) : IPratoRepository
 {
-    public async Task AddAsync(Dish dish)
+    public async Task AdicionarAsync(Prato prato)
     {
-        await context.Dishes.AddAsync(dish);
+        await context.Pratos.AddAsync(prato);
         await context.SaveChangesAsync();
     }
 
-    public async Task UpdateAsync(Dish dish)
+    public async Task AtualizarAsync(Prato prato)
     {
-        context.Dishes.Update(dish);
+        context.Pratos.Update(prato);
         await context.SaveChangesAsync();
     }
 
-    public Task<Dish?> GetByIdAsync(Guid id) =>
-        context.Dishes.FirstOrDefaultAsync(d => d.Id == id);
+    public Task<Prato?> ObterPorIdAsync(Guid id) =>
+        context.Pratos.FirstOrDefaultAsync(d => d.Id == id);
 
-    public async Task<IEnumerable<Dish>> GetAllAsync() =>
-        await context.Dishes.ToListAsync();
+    public async Task<IEnumerable<Prato>> ListarAsync() =>
+        await context.Pratos.ToListAsync();
 }

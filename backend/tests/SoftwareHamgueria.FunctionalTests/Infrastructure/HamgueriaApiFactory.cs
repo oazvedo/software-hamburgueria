@@ -22,7 +22,7 @@ public sealed class HamgueriaApiFactory : WebApplicationFactory<Program>, IAsync
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
 
-    public FakeOrderEventPublisher Publisher { get; } = new();
+    public FakePublicadorEventosPedido Publisher { get; } = new();
 
     public string ConnectionString => _postgres.GetConnectionString();
 
@@ -52,8 +52,8 @@ public sealed class HamgueriaApiFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("RabbitMq:Port", "1");
         builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<IOrderEventPublisher>();
-            services.AddSingleton<IOrderEventPublisher>(Publisher);
+            services.RemoveAll<IPublicadorEventosPedido>();
+            services.AddSingleton<IPublicadorEventosPedido>(Publisher);
             services.AddControllers().AddApplicationPart(typeof(BoomController).Assembly);
         });
     }

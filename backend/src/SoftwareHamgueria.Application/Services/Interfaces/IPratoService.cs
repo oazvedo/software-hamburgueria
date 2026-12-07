@@ -1,13 +1,13 @@
-using SoftwareHamgueria.Application.DTOs.Dish;
+using SoftwareHamgueria.Application.DTOs.Prato;
 
 namespace SoftwareHamgueria.Application.Services.Interfaces;
 
-public interface IDishService
+public interface IPratoService
 {
-    Task<DishResponseDto> CreateAsync(CreateDishDto dto);
-    Task<DishResponseDto> UpdateAsync(Guid id, UpdateDishDto dto);
-    Task<DishResponseDto?> GetByIdAsync(Guid id);
-    Task<IEnumerable<DishResponseDto>> GetAllAsync();
-    Task DisableAsync(Guid id);
-    Task EnableAsync(Guid id);
+    Task<PratoRespostaDto> CriarAsync(CriarPratoDto dto);
+    Task<PratoRespostaDto> AtualizarAsync(Guid id, AtualizarPratoDto dto);
+    Task<PratoRespostaDto?> ObterPorIdAsync(Guid id);
+    Task<IEnumerable<PratoRespostaDto>> ListarAsync();
+    Task DesativarAsync(Guid id);
+    Task AtivarAsync(Guid id);
 }

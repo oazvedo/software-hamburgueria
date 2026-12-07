@@ -5,15 +5,25 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Infrastructure.Data.Configurations;
 
-public class DishConfiguration : IEntityTypeConfiguration<Dish>
+public class PratoConfiguration : IEntityTypeConfiguration<Prato>
 {
-    public void Configure(EntityTypeBuilder<Dish> builder)
+    public void Configure(EntityTypeBuilder<Prato> builder)
     {
         builder.HasKey(d => d.Id);
-        builder.Property(d => d.Name).IsRequired().HasMaxLength(Limits.DishName);
-        builder.Property(d => d.Description).HasMaxLength(Limits.DishDescription);
-        builder.Property(d => d.Price).IsRequired();
-        builder.Property(d => d.Category).IsRequired();
-        builder.Property(d => d.IsActive).HasDefaultValue(true);
+        builder.Property(d => d.Nome).IsRequired().HasMaxLength(Limits.NomePrato);
+        builder.Property(d => d.Descricao).HasMaxLength(Limits.DescricaoPrato);
+        builder.Property(d => d.Preco).IsRequired();
+        builder.Property(d => d.Categoria).IsRequired();
+        builder.Property(d => d.Ativo).HasDefaultValue(true);
+
+        // Nomes antigos na base até a migration de renomeação (spec 007, T08).
+        builder.ToTable("Dishes");
+        builder.Property(d => d.Nome).HasColumnName("Name");
+        builder.Property(d => d.Descricao).HasColumnName("Description");
+        builder.Property(d => d.Preco).HasColumnName("Price");
+        builder.Property(d => d.Categoria).HasColumnName("Category");
+        builder.Property(d => d.Ativo).HasColumnName("IsActive");
+        builder.Property(d => d.CriadoEm).HasColumnName("CreatedAt");
+        builder.Property(d => d.AtualizadoEm).HasColumnName("UpdatedAt");
     }
 }

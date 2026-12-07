@@ -1,5 +1,5 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Table;
+using SoftwareHamgueria.Application.DTOs.Mesa;
 using SoftwareHamgueria.Application.Exceptions;
 using SoftwareHamgueria.Application.Repositories;
 using SoftwareHamgueria.Application.Services.Interfaces;
@@ -7,50 +7,50 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Application.Services;
 
-public class TableService(
-    ITableRepository repository,
-    IValidator<CreateTableDto> createValidator,
-    IValidator<UpdateTableDto> updateValidator) : ITableService
+public class MesaService(
+    IMesaRepository repository,
+    IValidator<CriarMesaDto> createValidator,
+    IValidator<AtualizarMesaDto> updateValidator) : IMesaService
 {
-    public async Task<TableResponseDto> CreateAsync(CreateTableDto dto)
+    public async Task<MesaRespostaDto> CriarAsync(CriarMesaDto dto)
     {
         await createValidator.ValidateAndThrowAsync(dto);
-        var table = new Table(dto.TableName.Trim());
-        await repository.AddAsync(table);
-        return ToDto(table);
+        var mesa = new Mesa(dto.Nome.Trim());
+        await repository.AdicionarAsync(mesa);
+        return ToDto(mesa);
     }
 
-    public async Task<TableResponseDto> UpdateAsync(Guid id, UpdateTableDto dto)
+    public async Task<MesaRespostaDto> AtualizarAsync(Guid id, AtualizarMesaDto dto)
     {
         await updateValidator.ValidateAndThrowAsync(dto);
-        var table = await GetOrThrowAsync(id);
-        table.Update(dto.TableName.Trim());
-        await repository.UpdateAsync(table);
-        return ToDto(table);
+        var mesa = await GetOrThrowAsync(id);
+        mesa.Atualizar(dto.Nome.Trim());
+        await repository.AtualizarAsync(mesa);
+        return ToDto(mesa);
     }
 
-    public async Task<TableResponseDto?> GetByIdAsync(Guid id)
+    public async Task<MesaRespostaDto?> ObterPorIdAsync(Guid id)
     {
-        var table = await repository.GetByIdAsync(id);
-        return table is null ? null : ToDto(table);
+        var mesa = await repository.ObterPorIdAsync(id);
+        return mesa is null ? null : ToDto(mesa);
     }
 
-    public async Task<IEnumerable<TableResponseDto>> GetAllAsync()
+    public async Task<IEnumerable<MesaRespostaDto>> ListarAsync()
     {
-        var tables = await repository.GetAllAsync();
-        return tables.Select(ToDto);
+        var mesas = await repository.ListarAsync();
+        return mesas.Select(ToDto);
     }
 
-    public async Task DisableAsync(Guid id)
+    public async Task DesativarAsync(Guid id)
     {
-        var table = await GetOrThrowAsync(id);
-        table.Disable();
-        await repository.UpdateAsync(table);
+        var mesa = await GetOrThrowAsync(id);
+        mesa.Desativar();
+        await repository.AtualizarAsync(mesa);
     }
 
-    private async Task<Table> GetOrThrowAsync(Guid id) =>
-        await repository.GetByIdAsync(id) ?? throw new NotFoundException("Mesa não encontrada.");
+    private async Task<Mesa> GetOrThrowAsync(Guid id) =>
+        await repository.ObterPorIdAsync(id) ?? throw new NotFoundException("Mesa não encontrada.");
 
-    private static TableResponseDto ToDto(Table t) =>
-        new(t.Id, t.TableName, t.IsActive, t.CreatedAt, t.UpdatedAt);
+    private static MesaRespostaDto ToDto(Mesa t) =>
+        new(t.Id, t.Nome, t.Ativo, t.CriadoEm, t.AtualizadoEm);
 }

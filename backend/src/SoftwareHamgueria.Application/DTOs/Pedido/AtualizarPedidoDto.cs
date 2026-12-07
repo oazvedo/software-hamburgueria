@@ -1,3 +1,5 @@
-namespace SoftwareHamgueria.Application.DTOs.Order;
+using System.Text.Json.Serialization;
 
-public record UpdateOrderDto(List<OrderItemDto> Items);
+namespace SoftwareHamgueria.Application.DTOs.Pedido;
+
+public record AtualizarPedidoDto([property: JsonPropertyName("items")] List<ItemPedidoDto> Itens);

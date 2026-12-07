@@ -1,14 +1,14 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Table;
+using SoftwareHamgueria.Application.DTOs.Mesa;
 
-namespace SoftwareHamgueria.Application.Validators.Table;
+namespace SoftwareHamgueria.Application.Validators.Mesa;
 
-public class UpdateTableDtoValidator : AbstractValidator<UpdateTableDto>
+public class AtualizarMesaDtoValidator : AbstractValidator<AtualizarMesaDto>
 {
-    public UpdateTableDtoValidator()
+    public AtualizarMesaDtoValidator()
     {
-        RuleFor(x => x.TableName).RequiredTrimmed(Limits.TableName,
+        RuleFor(x => x.Nome).RequiredTrimmed(Limits.NomeMesa,
             "Informe o nome da mesa.",
-            $"O nome da mesa pode ter no máximo {Limits.TableName} caracteres.");
+            $"O nome da mesa pode ter no máximo {Limits.NomeMesa} caracteres.");
     }
 }

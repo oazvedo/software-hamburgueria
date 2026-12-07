@@ -2,23 +2,23 @@ using Microsoft.Extensions.Logging;
 
 namespace SoftwareHamgueria.Application.Messaging;
 
-public sealed record PendingOrderEvent(string RoutingKey, string Message);
+public sealed record EventoPedidoPendente(string RoutingKey, string Message);
 
 /// <summary>
-/// Order events waiting to be sent to the broker (ADR 0025): FIFO, bounded, in memory.
+/// Pedido events waiting to be sent to the broker (ADR 0025): FIFO, bounded, in memory.
 /// When full, the oldest event is dropped and logged. The sender peeks the head, sends it and only then removes it.
 /// </summary>
-public sealed class PendingOrderEvents
+public sealed class EventosPedidoPendentes
 {
     public const int DefaultCapacity = 1000;
 
-    private readonly Queue<PendingOrderEvent> _events = new();
+    private readonly Queue<EventoPedidoPendente> _events = new();
     private readonly Lock _lock = new();
     private readonly SemaphoreSlim _signal = new(0);
-    private readonly ILogger<PendingOrderEvents> _logger;
+    private readonly ILogger<EventosPedidoPendentes> _logger;
     private readonly int _capacity;
 
-    public PendingOrderEvents(ILogger<PendingOrderEvents> logger, int capacity = DefaultCapacity)
+    public EventosPedidoPendentes(ILogger<EventosPedidoPendentes> logger, int capacity = DefaultCapacity)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         _logger = logger;
@@ -30,13 +30,13 @@ public sealed class PendingOrderEvents
         get { lock (_lock) return _events.Count; }
     }
 
-    public void Enqueue(PendingOrderEvent orderEvent)
+    public void Enqueue(EventoPedidoPendente eventoPedido)
     {
-        PendingOrderEvent? dropped = null;
+        EventoPedidoPendente? dropped = null;
         lock (_lock)
         {
             if (_events.Count >= _capacity) dropped = _events.Dequeue();
-            _events.Enqueue(orderEvent);
+            _events.Enqueue(eventoPedido);
         }
 
         if (dropped is not null)
@@ -48,17 +48,17 @@ public sealed class PendingOrderEvents
         if (_signal.CurrentCount == 0) _signal.Release();
     }
 
-    public bool TryPeek(out PendingOrderEvent? orderEvent)
+    public bool TryPeek(out EventoPedidoPendente? eventoPedido)
     {
-        lock (_lock) return _events.TryPeek(out orderEvent);
+        lock (_lock) return _events.TryPeek(out eventoPedido);
     }
 
     /// <summary>Removes <paramref name="orderEvent"/> only if it is still the head (it may have been dropped meanwhile).</summary>
-    public bool RemoveHead(PendingOrderEvent orderEvent)
+    public bool RemoveHead(EventoPedidoPendente eventoPedido)
     {
         lock (_lock)
         {
-            if (!_events.TryPeek(out var head) || !ReferenceEquals(head, orderEvent)) return false;
+            if (!_events.TryPeek(out var head) || !ReferenceEquals(head, eventoPedido)) return false;
             _events.Dequeue();
             return true;
         }

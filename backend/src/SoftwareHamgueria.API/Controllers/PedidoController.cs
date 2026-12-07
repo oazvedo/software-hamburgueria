@@ -1,68 +1,70 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Application.Services.Interfaces;
 using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
-public class OrderController(IOrderService orderService) : ControllerBase
+// Rota fixa: o nome da classe não muda o endereço. Fica em inglês até a fase 3 da spec 007.
+[Route("api/order")]
+public class PedidoController(IPedidoService pedidoService) : ControllerBase
 {
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetAll() => Ok(await orderService.GetAllAsync());
+    public async Task<IActionResult> Listar() => Ok(await pedidoService.ListarAsync());
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(Guid id)
+    public async Task<IActionResult> ObterPorId(Guid id)
     {
-        var order = await orderService.GetByIdAsync(id);
-        return order is null ? NotFound() : Ok(order);
+        var pedido = await pedidoService.ObterPorIdAsync(id);
+        return pedido is null ? NotFound() : Ok(pedido);
     }
 
     // Public: a customer follows their own tab (all orders for table + name).
     [HttpGet("comanda")]
-    public async Task<IActionResult> GetComanda([FromQuery] Guid tableId, [FromQuery] string customer) =>
-        Ok(await orderService.GetComandaAsync(tableId, customer));
+    public async Task<IActionResult> ObterComanda(
+        [FromQuery(Name = "tableId")] Guid mesaId, [FromQuery(Name = "customer")] string cliente) =>
+        Ok(await pedidoService.ObterComandaAsync(mesaId, cliente));
 
     // Public: everyone at a table sees all comandas/orders of that table.
-    [HttpGet("table/{tableId:guid}")]
-    public async Task<IActionResult> GetTableOrders(Guid tableId) =>
-        Ok(await orderService.GetTableOrdersAsync(tableId));
+    [HttpGet("table/{mesaId:guid}")]
+    public async Task<IActionResult> ListarPedidosDaMesa(Guid mesaId) =>
+        Ok(await pedidoService.ListarPedidosDaMesaAsync(mesaId));
 
     // Public: close (settle) a comanda so it leaves the active tabs and the table
     // can take new customers. Reusing the same name later opens a fresh comanda.
     [HttpPost("comanda/close")]
-    public async Task<IActionResult> CloseComanda([FromBody] CloseComandaDto dto)
+    public async Task<IActionResult> FecharComanda([FromBody] FecharComandaDto dto)
     {
-        await orderService.CloseComandaAsync(dto);
+        await pedidoService.FecharComandaAsync(dto);
         return NoContent();
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateOrderDto dto)
+    public async Task<IActionResult> Criar([FromBody] CriarPedidoDto dto)
     {
-        var order = await orderService.CreateAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
+        var pedido = await pedidoService.CriarAsync(dto);
+        return CreatedAtAction(nameof(ObterPorId), new { id = pedido.Id }, pedido);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateOrderDto dto) =>
-        Ok(await orderService.UpdateAsync(id, dto));
+    public async Task<IActionResult> Atualizar(Guid id, [FromBody] AtualizarPedidoDto dto) =>
+        Ok(await pedidoService.AtualizarAsync(id, dto));
 
     [HttpPatch("{id:guid}/cancel")]
-    public async Task<IActionResult> Cancel(Guid id)
+    public async Task<IActionResult> Cancelar(Guid id)
     {
-        await orderService.CancelAsync(id);
+        await pedidoService.CancelarAsync(id);
         return NoContent();
     }
 
     [HttpPatch("{id:guid}/status")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] OrderStatus status)
+    public async Task<IActionResult> AtualizarStatus(Guid id, [FromBody] StatusPedido status)
     {
-        await orderService.UpdateStatusAsync(id, status);
+        await pedidoService.AtualizarStatusAsync(id, status);
         return NoContent();
     }
 }

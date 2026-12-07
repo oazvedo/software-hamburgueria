@@ -13,7 +13,7 @@ namespace SoftwareHamgueria.Infrastructure.Messaging;
 /// confirms it. Requests never wait for, or fail because of, the broker.
 /// </summary>
 public sealed class RabbitMqEventDispatcher(
-    PendingOrderEvents pending,
+    EventosPedidoPendentes pending,
     IConfiguration configuration,
     ILogger<RabbitMqEventDispatcher> logger) : BackgroundService
 {

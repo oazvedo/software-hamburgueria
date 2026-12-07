@@ -29,15 +29,15 @@ public static class InfrastructureModule
             .AddDbContextCheck<AppDbContext>(name: "database", tags: [HealthTags.Database])
             .AddCheck<RabbitMqHealthCheck>("queue", failureStatus: HealthStatus.Degraded, tags: [HealthTags.Queue]);
 
-        services.AddScoped<IDishRepository, DishRepository>();
-        services.AddScoped<IOrderRepository, OrderRepository>();
-        services.AddScoped<ITableRepository, TableRepository>();
+        services.AddScoped<IPratoRepository, PratoRepository>();
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
+        services.AddScoped<IMesaRepository, MesaRepository>();
         services.AddScoped<IComandaRepository, ComandaRepository>();
 
-        // Order status is now managed manually from the kitchen screen (/producao),
+        // Pedido status is now managed manually from the kitchen screen (/producao),
         // so the automatic RabbitMQ status consumer is disabled. Re-enable to let an
         // external system drive `order.status.#` transitions again.
-        // services.AddHostedService<OrderStatusConsumer>();
+        // services.AddHostedService<ConsumidorStatusPedido>();
 
         return services;
     }

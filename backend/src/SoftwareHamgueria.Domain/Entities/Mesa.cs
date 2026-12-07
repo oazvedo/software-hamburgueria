@@ -1,30 +1,30 @@
 namespace SoftwareHamgueria.Domain.Entities;
 
-public class Table
+public class Mesa
 {
     public Guid Id { get; private set; }
-    public string TableName { get; private set; } = string.Empty;
-    public DateTime CreatedAt { get; private set; }
-    public DateTime UpdatedAt { get; private set; }
-    public bool IsActive { get; private set; }
+    public string Nome { get; private set; } = string.Empty;
+    public DateTime CriadoEm { get; private set; }
+    public DateTime AtualizadoEm { get; private set; }
+    public bool Ativo { get; private set; }
 
-    protected Table() { }
+    protected Mesa() { }
 
-    public Table(string tableName)
+    public Mesa(string nomeMesa)
     {
         Id = Guid.NewGuid();
-        TableName = tableName;
-        IsActive = true;
-        CreatedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
+        Nome = nomeMesa;
+        Ativo = true;
+        CriadoEm = DateTime.UtcNow;
+        AtualizadoEm = DateTime.UtcNow;
     }
 
-    public void Update(string tableName)
+    public void Atualizar(string nomeMesa)
     {
-        TableName = tableName;
-        UpdatedAt = DateTime.UtcNow;
+        Nome = nomeMesa;
+        AtualizadoEm = DateTime.UtcNow;
     }
 
-    public void Disable() => IsActive = false;
-    public void Enable() => IsActive = true;
+    public void Desativar() => Ativo = false;
+    public void Ativar() => Ativo = true;
 }

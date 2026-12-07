@@ -10,9 +10,9 @@ using SoftwareHamgueria.Domain.Entities;
 
 namespace SoftwareHamgueria.Infrastructure.Messaging;
 
-public class OrderStatusConsumer : BackgroundService
+public class ConsumidorStatusPedido : BackgroundService
 {
-    private readonly ILogger<OrderStatusConsumer> _logger;
+    private readonly ILogger<ConsumidorStatusPedido> _logger;
     private readonly IConfiguration _configuration;
     private readonly IServiceScopeFactory _scopeFactory;
     private IConnection? _connection;
@@ -20,7 +20,7 @@ public class OrderStatusConsumer : BackgroundService
     private const string ExchangeName = "hamgueria.orders";
     private const string QueueName = "hamgueria.orders.status";
 
-    public OrderStatusConsumer(ILogger<OrderStatusConsumer> logger, IConfiguration configuration, IServiceScopeFactory scopeFactory)
+    public ConsumidorStatusPedido(ILogger<ConsumidorStatusPedido> logger, IConfiguration configuration, IServiceScopeFactory scopeFactory)
     {
         _logger = logger;
         _configuration = configuration;
@@ -53,11 +53,11 @@ public class OrderStatusConsumer : BackgroundService
                 _logger.LogInformation("Received order status update: {Message}", message);
 
                 var parts = message.Split(':');
-                if (parts.Length == 2 && Guid.TryParse(parts[0], out var orderId) && Enum.TryParse<OrderStatus>(parts[1], out var status))
+                if (parts.Length == 2 && Guid.TryParse(parts[0], out var pedidoId) && TentarLerStatus(parts[1], out var status))
                 {
                     using var scope = _scopeFactory.CreateScope();
-                    var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
-                    await orderService.UpdateStatusAsync(orderId, status);
+                    var pedidoService = scope.ServiceProvider.GetRequiredService<IPedidoService>();
+                    await pedidoService.AtualizarStatusAsync(pedidoId, status);
                 }
 
                 await _channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
@@ -70,10 +70,24 @@ public class OrderStatusConsumer : BackgroundService
         };
 
         await _channel.BasicConsumeAsync(QueueName, autoAck: false, consumer, stoppingToken);
-        _logger.LogInformation("OrderStatusConsumer started listening on queue '{Queue}'", QueueName);
+        _logger.LogInformation("ConsumidorStatusPedido started listening on queue '{Queue}'", QueueName);
 
         await Task.Delay(Timeout.Infinite, stoppingToken);
     }
+
+    // A fila fica em inglês (ADR 0026): quem publica em `order.status.#` manda "<id>:Done".
+    private static readonly Dictionary<string, StatusPedido> StatusDaFila = new()
+    {
+        ["Created"] = StatusPedido.Criado,
+        ["Draft"] = StatusPedido.Rascunho,
+        ["Cancelled"] = StatusPedido.Cancelado,
+        ["Done"] = StatusPedido.Pronto,
+    };
+
+    /// <summary>Lê o status de uma mensagem da fila pelo nome em inglês (ou pelo número, como antes).</summary>
+    public static bool TentarLerStatus(string valor, out StatusPedido status) =>
+        StatusDaFila.TryGetValue(valor, out status)
+        || (int.TryParse(valor, out _) && Enum.TryParse(valor, out status));
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {

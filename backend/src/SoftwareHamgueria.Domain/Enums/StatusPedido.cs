@@ -1,9 +1,13 @@
+using System.Text.Json.Serialization;
+
 namespace SoftwareHamgueria.Domain.Entities;
 
-public enum OrderStatus
+// O nome em inglês no JSON é o contrato atual da API; sai na fase 3 da spec 007 (ADR 0026).
+// A ordem dos valores é a gravada na base: não reordene.
+public enum StatusPedido
 {
-    Created,
-    Draft,
-    Cancelled,
-    Done
+    [JsonStringEnumMemberName("Created")] Criado,
+    [JsonStringEnumMemberName("Draft")] Rascunho,
+    [JsonStringEnumMemberName("Cancelled")] Cancelado,
+    [JsonStringEnumMemberName("Done")] Pronto
 }

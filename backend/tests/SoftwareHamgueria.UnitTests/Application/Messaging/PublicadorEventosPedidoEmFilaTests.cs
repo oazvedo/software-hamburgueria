@@ -3,17 +3,17 @@ using SoftwareHamgueria.Application.Messaging;
 
 namespace SoftwareHamgueria.UnitTests.Application.Messaging;
 
-public class QueuedOrderEventPublisherTests
+public class PublicadorEventosPedidoEmFilaTests
 {
     [Fact(DisplayName = "005/CA-03: publicar só enfileira, sem depender da fila de mensagens")]
     public void Publish_OnlyQueues()
     {
-        var pending = new PendingOrderEvents(NullLogger<PendingOrderEvents>.Instance);
-        var sut = new QueuedOrderEventPublisher(pending);
+        var pending = new EventosPedidoPendentes(NullLogger<EventosPedidoPendentes>.Instance);
+        var sut = new PublicadorEventosPedidoEmFila(pending);
 
         sut.Publish("order.created", "pedido-1");
 
         Assert.True(pending.TryPeek(out var head));
-        Assert.Equal(new PendingOrderEvent("order.created", "pedido-1"), head);
+        Assert.Equal(new EventoPedidoPendente("order.created", "pedido-1"), head);
     }
 }

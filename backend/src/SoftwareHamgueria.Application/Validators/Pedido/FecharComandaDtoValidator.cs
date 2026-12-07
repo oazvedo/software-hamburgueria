@@ -1,13 +1,13 @@
 using FluentValidation;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 
-namespace SoftwareHamgueria.Application.Validators.Order;
+namespace SoftwareHamgueria.Application.Validators.Pedido;
 
-public class CloseComandaDtoValidator : AbstractValidator<CloseComandaDto>
+public class FecharComandaDtoValidator : AbstractValidator<FecharComandaDto>
 {
-    public CloseComandaDtoValidator()
+    public FecharComandaDtoValidator()
     {
-        RuleFor(x => x.TableId).TableChosen();
-        RuleFor(x => x.CustomerName).ComandaName();
+        RuleFor(x => x.MesaId).MesaEscolhida();
+        RuleFor(x => x.NomeCliente).NomeComanda();
     }
 }

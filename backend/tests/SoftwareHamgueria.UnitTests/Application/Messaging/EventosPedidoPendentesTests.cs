@@ -4,16 +4,16 @@ using SoftwareHamgueria.Application.Messaging;
 
 namespace SoftwareHamgueria.UnitTests.Application.Messaging;
 
-public class PendingOrderEventsTests
+public class EventosPedidoPendentesTests
 {
-    private readonly FakeLogger<PendingOrderEvents> _logger = new();
+    private readonly FakeLogger<EventosPedidoPendentes> _logger = new();
 
-    private static PendingOrderEvent Event(int n) => new("order.created", $"pedido-{n}");
+    private static EventoPedidoPendente Event(int n) => new("order.created", $"pedido-{n}");
 
     [Fact(DisplayName = "005/CA-04: os eventos saem na ordem em que entraram")]
     public void Events_LeaveInArrivalOrder()
     {
-        var sut = new PendingOrderEvents(_logger);
+        var sut = new EventosPedidoPendentes(_logger);
         for (var i = 1; i <= 3; i++) sut.Enqueue(Event(i));
 
         var sent = new List<string>();
@@ -30,12 +30,12 @@ public class PendingOrderEventsTests
     [Fact(DisplayName = "005/CA-06: com 1000 esperando, o próximo entra e o mais antigo é descartado com log")]
     public void Full_DropsOldestAndLogsIt()
     {
-        var sut = new PendingOrderEvents(_logger);
-        for (var i = 1; i <= PendingOrderEvents.DefaultCapacity; i++) sut.Enqueue(Event(i));
+        var sut = new EventosPedidoPendentes(_logger);
+        for (var i = 1; i <= EventosPedidoPendentes.DefaultCapacity; i++) sut.Enqueue(Event(i));
 
         sut.Enqueue(Event(1001));
 
-        Assert.Equal(PendingOrderEvents.DefaultCapacity, sut.Count);
+        Assert.Equal(EventosPedidoPendentes.DefaultCapacity, sut.Count);
         Assert.True(sut.TryPeek(out var head));
         Assert.Equal("pedido-2", head!.Message);
         var log = Assert.Single(_logger.Collector.GetSnapshot());
@@ -46,17 +46,17 @@ public class PendingOrderEventsTests
     [Fact(DisplayName = "005/CA-06: abaixo do limite, nada é descartado")]
     public void BelowCapacity_DropsNothing()
     {
-        var sut = new PendingOrderEvents(_logger);
-        for (var i = 1; i <= PendingOrderEvents.DefaultCapacity; i++) sut.Enqueue(Event(i));
+        var sut = new EventosPedidoPendentes(_logger);
+        for (var i = 1; i <= EventosPedidoPendentes.DefaultCapacity; i++) sut.Enqueue(Event(i));
 
-        Assert.Equal(PendingOrderEvents.DefaultCapacity, sut.Count);
+        Assert.Equal(EventosPedidoPendentes.DefaultCapacity, sut.Count);
         Assert.Empty(_logger.Collector.GetSnapshot());
     }
 
     [Fact(DisplayName = "005/RN-03: um evento descartado durante o envio não tira o seguinte da fila")]
     public void RemoveHead_OfDroppedEvent_RemovesNothing()
     {
-        var sut = new PendingOrderEvents(_logger, capacity: 2);
+        var sut = new EventosPedidoPendentes(_logger, capacity: 2);
         sut.Enqueue(Event(1));
         sut.Enqueue(Event(2));
         Assert.True(sut.TryPeek(out var sending));
@@ -72,7 +72,7 @@ public class PendingOrderEventsTests
     [Fact(DisplayName = "005/RN-03: o envio acorda quando chega um evento")]
     public async Task WaitForEvents_CompletesOnEnqueue()
     {
-        var sut = new PendingOrderEvents(_logger);
+        var sut = new EventosPedidoPendentes(_logger);
         var waiting = sut.WaitForEventsAsync(TestContext.Current.CancellationToken);
         Assert.False(waiting.IsCompleted);
 

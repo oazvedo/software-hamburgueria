@@ -17,7 +17,7 @@ public static class HealthResponseWriter
             status = report.Status.ToString(),
             database = State(report, "database"),
             queue = State(report, "queue"),
-            pendingEvents = context.RequestServices.GetRequiredService<PendingOrderEvents>().Count,
+            pendingEvents = context.RequestServices.GetRequiredService<EventosPedidoPendentes>().Count,
         };
         context.Response.ContentType = "application/json";
         return context.Response.WriteAsync(JsonSerializer.Serialize(body));

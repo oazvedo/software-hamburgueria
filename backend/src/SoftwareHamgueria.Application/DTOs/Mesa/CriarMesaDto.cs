@@ -1,3 +1,5 @@
-namespace SoftwareHamgueria.Application.DTOs.Table;
+using System.Text.Json.Serialization;
 
-public record CreateTableDto(string TableName);
+namespace SoftwareHamgueria.Application.DTOs.Mesa;
+
+public record CriarMesaDto([property: JsonPropertyName("tableName")] string Nome);
