@@ -6,8 +6,7 @@ using SoftwareHamgueria.Application.Services.Interfaces;
 namespace SoftwareHamgueria.API.Controllers;
 
 [ApiController]
-// Rota fixa: o nome da classe não muda o endereço. Fica em inglês até a fase 3 da spec 027.
-[Route("api/Table")]
+[Route("api/[controller]")]
 public class MesaController(IMesaService mesaService) : ControllerBase
 {
     [HttpGet]
@@ -33,7 +32,7 @@ public class MesaController(IMesaService mesaService) : ControllerBase
     public async Task<IActionResult> Atualizar(Guid id, [FromBody] AtualizarMesaDto dto) =>
         Ok(await mesaService.AtualizarAsync(id, dto));
 
-    [HttpPatch("{id:guid}/disable")]
+    [HttpPatch("{id:guid}/desativar")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Desativar(Guid id)
     {

@@ -17,10 +17,10 @@ function capture(path: string) {
 describe('telemetria do navegador (spec 023)', () => {
   it('023/CA-01: toda chamada à API leva um traceparent W3C novo', async () => {
     const seen: string[] = []
-    server.use(http.get('/api/dish', ({ request }) => (seen.push(request.headers.get('traceparent') ?? ''), HttpResponse.json([]))))
+    server.use(http.get('/api/prato', ({ request }) => (seen.push(request.headers.get('traceparent') ?? ''), HttpResponse.json([]))))
 
-    await httpClient.get('/api/dish')
-    await httpClient.get('/api/dish')
+    await httpClient.get('/api/prato')
+    await httpClient.get('/api/prato')
 
     expect(seen).toHaveLength(2)
     for (const t of seen) expect(t).toMatch(W3C)

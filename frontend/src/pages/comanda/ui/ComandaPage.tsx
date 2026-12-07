@@ -14,11 +14,11 @@ export function ComandaPage() {
   const close = useFecharComanda()
 
   const sorted = [...(pedidos ?? [])].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    (a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime(),
   )
   const grandTotal = sorted.reduce((sum, o) => sum + totalPedido(o), 0)
   const inProduction = sorted.filter((o) => !estaFinalizado(o.status)).length
-  const tableName = sorted[0]?.tableName
+  const tableName = sorted[0]?.nomeMesa
   const closed = comandaEstaFechada(sorted)
 
   return (

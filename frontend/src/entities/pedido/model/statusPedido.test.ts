@@ -5,21 +5,21 @@ const states = (status: Parameters<typeof obterPipeline>[0]) => obterPipeline(st
 
 describe('pipeline do pedido', () => {
   it('001/CA-06: pedido recebido está em produção, com "servido" pendente', () => {
-    expect(states('Created')).toEqual(['complete', 'active', 'pending'])
+    expect(states('Criado')).toEqual(['complete', 'active', 'pending'])
   })
 
   it('001/CA-06: pedido servido completa o pipeline inteiro', () => {
-    expect(states('Done')).toEqual(['complete', 'complete', 'complete'])
+    expect(states('Pronto')).toEqual(['complete', 'complete', 'complete'])
   })
 
   it('001/RN-05: pedido cancelado falha na etapa de produção', () => {
-    expect(states('Cancelled')).toEqual(['complete', 'failed', 'pending'])
+    expect(states('Cancelado')).toEqual(['complete', 'failed', 'pending'])
   })
 
   it('001/CA-06: o acompanhamento para só em servido ou cancelado', () => {
-    expect(estaFinalizado('Done')).toBe(true)
-    expect(estaFinalizado('Cancelled')).toBe(true)
-    expect(estaFinalizado('Created')).toBe(false)
+    expect(estaFinalizado('Pronto')).toBe(true)
+    expect(estaFinalizado('Cancelado')).toBe(true)
+    expect(estaFinalizado('Criado')).toBe(false)
   })
 
   it('006/CA-08: as dicas de status não têm emoji', () => {

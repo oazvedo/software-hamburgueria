@@ -19,10 +19,10 @@ export function AcoesProprioPedido({ pedido }: { pedido: PedidoResposta }) {
   if (!tokenDonoDe(pedido.id) || estaFinalizado(pedido.status)) return null
 
   const openEditor = () => {
-    setQuantities(Object.fromEntries(pedido.items.map((i) => [i.dishId, i.quantity])))
+    setQuantities(Object.fromEntries(pedido.itens.map((i) => [i.pratoId, i.quantidade])))
     setEditing(true)
   }
-  const kept = pedido.items.filter((i) => (quantities[i.dishId] ?? 0) > 0)
+  const kept = pedido.itens.filter((i) => (quantities[i.pratoId] ?? 0) > 0)
 
   return (
     <>
@@ -65,16 +65,16 @@ export function AcoesProprioPedido({ pedido }: { pedido: PedidoResposta }) {
             <DialogDescription>Ajuste as quantidades. Zerar um item tira ele do pedido.</DialogDescription>
           </DialogHeader>
           <ul className="flex flex-col gap-3" aria-label="Itens do pedido">
-            {pedido.items.map((item) => (
-              <li key={item.dishId} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-foreground">{item.dishName}</span>
+            {pedido.itens.map((item) => (
+              <li key={item.pratoId} className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-foreground">{item.nomePrato}</span>
                 <QuantityStepper
                   size="md"
-                  value={quantities[item.dishId] ?? 0}
+                  value={quantities[item.pratoId] ?? 0}
                   max={QUANTIDADE_MAXIMA_ITEM}
-                  onChange={(n) => setQuantities((q) => ({ ...q, [item.dishId]: Math.max(0, n) }))}
-                  decreaseLabel={`Tirar um ${item.dishName}`}
-                  increaseLabel={`Mais um ${item.dishName}`}
+                  onChange={(n) => setQuantities((q) => ({ ...q, [item.pratoId]: Math.max(0, n) }))}
+                  decreaseLabel={`Tirar um ${item.nomePrato}`}
+                  increaseLabel={`Mais um ${item.nomePrato}`}
                 />
               </li>
             ))}
@@ -92,7 +92,7 @@ export function AcoesProprioPedido({ pedido }: { pedido: PedidoResposta }) {
               disabled={kept.length === 0 || update.isPending}
               onClick={() =>
                 update.mutate(
-                  kept.map((i) => ({ dishId: i.dishId, quantity: quantities[i.dishId], notes: i.notes || undefined })),
+                  kept.map((i) => ({ pratoId: i.pratoId, quantidade: quantities[i.pratoId], observacao: i.observacao || undefined })),
                   { onSuccess: () => setEditing(false) },
                 )
               }

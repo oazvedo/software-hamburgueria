@@ -9,7 +9,7 @@ export function useGerenciarPedido() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.todosPedidos })
 
   const finish = useMutation({
-    mutationFn: (id: string) => atualizarStatusPedido(id, 'Done'),
+    mutationFn: (id: string) => atualizarStatusPedido(id, 'Pronto'),
     onSuccess: () => {
       invalidate()
       toast.success('Pedido finalizado.')

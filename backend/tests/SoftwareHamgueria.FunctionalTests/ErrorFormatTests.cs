@@ -29,7 +29,7 @@ public class ErrorFormatTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "003/RN-07: sem login, a recusa vem no formato padrão")]
     public async Task WithoutLogin_IsUnauthorizedProblem()
     {
-        var response = await _api.Http.GetAsync("/api/order");
+        var response = await _api.Http.GetAsync("/api/pedido");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(ProblemBody.Unauthorized, (await _api.ReadProblemAsync(response)).Type);
@@ -57,7 +57,7 @@ public class ErrorFormatTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "003/RN-06: JSON malformado é entrada inválida em português, sem a mensagem do leitor de JSON")]
     public async Task MalformedJson_IsValidationProblem()
     {
-        var response = await _api.Http.PostAsync("/api/order", Json("""{"tableId": "x", "items": [ """));
+        var response = await _api.Http.PostAsync("/api/pedido", Json("""{"mesaId": "x", "itens": [ """));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var raw = await response.Content.ReadAsStringAsync();
@@ -71,7 +71,7 @@ public class ErrorFormatTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "003/RN-06: corpo vazio é entrada inválida em português")]
     public async Task EmptyBody_IsValidationProblem()
     {
-        var response = await _api.Http.PostAsync("/api/order", Json(""));
+        var response = await _api.Http.PostAsync("/api/pedido", Json(""));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(ProblemBody.Validation, (await _api.ReadProblemAsync(response)).Type);
@@ -84,7 +84,7 @@ public class ErrorFormatTests(HamgueriaApiFactory factory)
         await admin.LoginAsAdminAsync();
         var order = await _api.CriarPedidoAsync(ApiClient.ClienteUnico());
 
-        var response = await admin.Http.PatchAsync($"/api/order/{order.Id}/status", Json("\"Queimado\""));
+        var response = await admin.Http.PatchAsync($"/api/pedido/{order.Id}/status", Json("\"Queimado\""));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await admin.ReadProblemAsync(response);

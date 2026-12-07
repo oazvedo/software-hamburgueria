@@ -26,15 +26,13 @@ public class PedidoRepository(AppDbContext context) : IPedidoRepository
             .FirstOrDefaultAsync(o => o.Id == id);
 
     public async Task<IReadOnlyList<LinhaPedidoComanda>> ListarPedidosDeComandasEsquecidasDesdeAsync(DateTime idleSince) =>
-        // Nomes antigos na base até a migration de renomeação (spec 027, T08); os aliases são as propriedades do record.
         await context.Database.SqlQuery<LinhaPedidoComanda>($"""
-            SELECT o."TableId" AS "MesaId", t."TableName" AS "NomeMesa", o."CustomerName" AS "NomeCliente",
-                   o."CreatedAt" AS "CriadoEm"
-            FROM "Orders" o JOIN "Tables" t ON t."Id" = o."TableId"
-            WHERE (o."TableId", lower(o."CustomerName")) IN (
-                SELECT "TableId", lower("CustomerName") FROM "Orders"
-                GROUP BY "TableId", lower("CustomerName")
-                HAVING max("CreatedAt") < {idleSince})
+            SELECT o."MesaId", t."Nome" AS "NomeMesa", o."NomeCliente", o."CriadoEm"
+            FROM "Pedidos" o JOIN "Mesas" t ON t."Id" = o."MesaId"
+            WHERE (o."MesaId", lower(o."NomeCliente")) IN (
+                SELECT "MesaId", lower("NomeCliente") FROM "Pedidos"
+                GROUP BY "MesaId", lower("NomeCliente")
+                HAVING max("CriadoEm") < {idleSince})
             """).ToListAsync();
 
     public async Task<IEnumerable<Pedido>> ListarParaCozinhaAsync(DateTime finishedSince, int max) =>

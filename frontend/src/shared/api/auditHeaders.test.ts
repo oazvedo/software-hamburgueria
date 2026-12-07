@@ -9,10 +9,10 @@ afterEach(() => setAuditAuthor(''))
 describe('cabeçalhos da auditoria', () => {
   it('009/CA-02: toda chamada leva o nome da comanda (codificado) e a página aberta', async () => {
     let seen: Headers | undefined
-    server.use(http.get('/api/dish', ({ request }) => ((seen = request.headers), HttpResponse.json([]))))
+    server.use(http.get('/api/prato', ({ request }) => ((seen = request.headers), HttpResponse.json([]))))
     setAuditAuthor('  João Ção ')
 
-    await httpClient.get('/api/dish')
+    await httpClient.get('/api/prato')
 
     expect(decodeURIComponent(seen!.get('X-Author-Name')!)).toBe('João Ção')
     expect(seen!.get('X-Author-Name')).not.toMatch(/[^\x20-\x7e]/)
@@ -21,9 +21,9 @@ describe('cabeçalhos da auditoria', () => {
 
   it('009/CA-02: sem nome de comanda, o cabeçalho de autor não vai', async () => {
     let seen: Headers | undefined
-    server.use(http.get('/api/dish', ({ request }) => ((seen = request.headers), HttpResponse.json([]))))
+    server.use(http.get('/api/prato', ({ request }) => ((seen = request.headers), HttpResponse.json([]))))
 
-    await httpClient.get('/api/dish')
+    await httpClient.get('/api/prato')
 
     expect(seen!.has('X-Author-Name')).toBe(false)
   })

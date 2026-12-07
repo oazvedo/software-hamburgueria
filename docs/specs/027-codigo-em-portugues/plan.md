@@ -132,8 +132,8 @@ Os campos JSON seguem os DTOs em camelCase (`mesaId`, `nomeCliente`, `itens[].pr
 `itens[].observacao`, `nomeMesa`, `comandaFechada`, `tokenDono`, `criadoEm`). Enums em string em português
 (`"Hamburgueres"`, `"Pronto"`). As chaves de `errors` do ProblemDetails mudam junto (`nomeCliente`, `itens[1].quantidade`).
 
-As rotas passam a ser fixas no controller (`[Route("api/pedido")]`), não mais `[controller]`. Assim, renomear a classe
-nunca muda a rota em silêncio.
+As rotas seguem `[Route("api/[controller]")]` (ADR 0008): com `PedidoController`, a rota é `/api/pedido` (o ASP.NET não
+diferencia maiúsculas). Nas fases 1 e 2, a rota antiga ficou fixa no controller só enquanto a classe já tinha o nome novo.
 
 Eventos RabbitMQ: **sem mudança** (exchange `hamgueria.orders`, routing keys `order.*`, corpo `<id>` ou `<id>:<Status>`
 com o status em inglês). O consumidor de status traduz os nomes em inglês para `StatusPedido` para sempre.

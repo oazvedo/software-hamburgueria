@@ -77,7 +77,7 @@ public class PedidoServiceTests
     {
         var ex = await Assert.ThrowsAsync<ValidationException>(() => _sut.CriarAsync(Request(cliente)));
 
-        Assert.Equal("CustomerName", Assert.Single(ex.Errors).PropertyName);
+        Assert.Equal("NomeCliente", Assert.Single(ex.Errors).PropertyName);
 
         await AssertNothingSavedOrPublished();
     }

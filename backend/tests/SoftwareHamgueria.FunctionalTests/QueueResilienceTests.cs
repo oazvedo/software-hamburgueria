@@ -20,7 +20,7 @@ public class QueueDownAtStartupTests
         var tableId = await client.PrimeiraMesaIdAsync();
         Assert.Empty(await client.ObterComandaAsync(tableId, customer));
         await client.LoginAsAdminAsync();
-        Assert.Equal(HttpStatusCode.OK, (await client.Http.GetAsync("/api/order")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.Http.GetAsync("/api/pedido")).StatusCode);
 
         // CA-03: create, update and cancel succeed with the queue down; the events wait.
         var order = await client.CriarPedidoAsync(customer, tableId);

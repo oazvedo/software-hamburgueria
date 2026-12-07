@@ -11,8 +11,8 @@ afterEach(() => clearToken())
 
 describe('histórico de mudanças', () => {
   it('009/CA-07: mostra quem criou e quem alterou, com antes e depois e a tela de origem', async () => {
-    const order = await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
-    await atualizarStatusPedido(order.id, 'Done')
+    const order = await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 1 }] })
+    await atualizarStatusPedido(order.id, 'Pronto')
 
     renderWithProviders(<AuditLog />)
 
@@ -20,7 +20,7 @@ describe('histórico de mudanças', () => {
     const list = screen.getByRole('list', { name: 'Mudanças' })
     const rows = [...list.children] as HTMLElement[]
     expect(rows[0].textContent).toMatch(/admin alterou pedido/)
-    expect(within(rows[0]).getByText('Status').parentElement!.textContent).toMatch(/de\s*Created\s*para\s*Done/)
+    expect(within(rows[0]).getByText('Status').parentElement!.textContent).toMatch(/de\s*Criado\s*para\s*Pronto/)
     expect(rows[0].textContent).toContain('/producao')
     expect(rows[1].textContent).toMatch(/Ana criou pedido/)
     expect(rows[1].textContent).toContain('/cardapio')

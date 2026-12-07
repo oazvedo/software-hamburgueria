@@ -19,7 +19,7 @@ export function useAlterarProprioPedido(orderId: string) {
   })
 
   const update = useMutation({
-    mutationFn: (items: Array<{ dishId: string; quantity: number; notes?: string }>) => atualizarPedido(orderId, items),
+    mutationFn: (itens: Array<{ pratoId: string; quantidade: number; observacao?: string }>) => atualizarPedido(orderId, itens),
     onSuccess: () => {
       refresh()
       toast.success('Pedido alterado. A cozinha já recebeu a nova versão.')

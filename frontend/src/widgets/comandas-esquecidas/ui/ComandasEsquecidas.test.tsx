@@ -8,8 +8,8 @@ import { renderWithProviders } from '@/shared/test'
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const at = (hoursAgo: number) => new Date(Date.now() - hoursAgo * 3_600_000).toISOString()
-const pedido = (id: string, customerName: string, hoursAgo: number) => ({
-  id, tableId: 't1', tableName: 'Mesa 01', customerName, items: [], status: 'Done', createdAt: at(hoursAgo), updatedAt: at(hoursAgo),
+const pedido = (id: string, nomeCliente: string, hoursAgo: number) => ({
+  id, mesaId: 't1', nomeMesa: 'Mesa 01', nomeCliente, itens: [], status: 'Pronto', criadoEm: at(hoursAgo), atualizadoEm: at(hoursAgo),
 })
 
 beforeEach(() => setToken('mock-kitchen-jwt'))
@@ -17,7 +17,7 @@ afterEach(() => clearToken())
 
 describe('comandas esquecidas (spec 025)', () => {
   it('025/CA-01, CA-04: avisa a comanda parada há mais de 6 h e fecha só quando a cozinha pede', async () => {
-    localStorage.setItem('hamgueria-mock-orders', JSON.stringify([pedido('a', 'Ana', 30), pedido('b', 'Bia', 1)]))
+    localStorage.setItem('hamgueria-mock-pedidos', JSON.stringify([pedido('a', 'Ana', 30), pedido('b', 'Bia', 1)]))
 
     renderWithProviders(<ComandasEsquecidas />)
 
@@ -32,7 +32,7 @@ describe('comandas esquecidas (spec 025)', () => {
   })
 
   it('025/CA-02: sem comanda parada, nenhum aviso', async () => {
-    localStorage.setItem('hamgueria-mock-orders', JSON.stringify([pedido('b', 'Bia', 1)]))
+    localStorage.setItem('hamgueria-mock-pedidos', JSON.stringify([pedido('b', 'Bia', 1)]))
 
     renderWithProviders(<ComandasEsquecidas />)
 
@@ -41,7 +41,7 @@ describe('comandas esquecidas (spec 025)', () => {
   })
 
   it('025/CA-02 (falha): "Ana" e "ana" são a mesma comanda; pedido recente de qualquer uma tira do aviso', async () => {
-    localStorage.setItem('hamgueria-mock-orders', JSON.stringify([pedido('a', 'Ana', 10), pedido('b', 'ana', 1)]))
+    localStorage.setItem('hamgueria-mock-pedidos', JSON.stringify([pedido('a', 'Ana', 10), pedido('b', 'ana', 1)]))
 
     renderWithProviders(<ComandasEsquecidas />)
 

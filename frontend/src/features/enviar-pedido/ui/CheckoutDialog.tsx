@@ -31,9 +31,9 @@ export function CheckoutDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const tableId = usePedidoStore((s) => s.tableId)
-  const items = usePedidoStore((s) => s.items)
-  const persistedName = usePedidoStore((s) => s.customerName)
+  const tableId = usePedidoStore((s) => s.mesaId)
+  const items = usePedidoStore((s) => s.itens)
+  const persistedName = usePedidoStore((s) => s.nomeCliente)
   const setCustomerName = usePedidoStore((s) => s.setCustomerName)
 
   const { data: mesas } = useMesas()
@@ -66,20 +66,20 @@ export function CheckoutDialog({
   const existing = comandas ?? []
   const creatingNew = choice === NEW || existing.length === 0
   const finalName = creatingNew ? newName.trim() : choice
-  const tableName = mesas?.find((t) => t.id === tableId)?.tableName ?? tableId
+  const tableName = mesas?.find((t) => t.id === tableId)?.nome ?? tableId
 
   // Server refusals per field (spec 003, CA-11): the name under its input, everything else listed by dish.
   const errors = fieldErrors(submit.error)
-  const nameError = creatingNew ? errors.customerName : undefined
+  const nameError = creatingNew ? errors.nomeCliente : undefined
   const otherErrors = Object.entries(errors)
-    .filter(([field]) => field !== 'customerName' || !creatingNew)
+    .filter(([field]) => field !== 'nomeCliente' || !creatingNew)
     .map(([field, message]) => {
       const index = /^items\[(\d+)\]/.exec(field)?.[1]
-      const prato = index === undefined ? undefined : items[Number(index)]?.name
+      const prato = index === undefined ? undefined : items[Number(index)]?.nome
       return prato ? `${prato}: ${message}` : message
     })
 
-  const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+  const total = items.reduce((sum, i) => sum + i.preco * i.quantidade, 0)
   const preview = {
     mesa: tableName,
     comanda: finalName || '???',
@@ -93,7 +93,7 @@ export function CheckoutDialog({
     submit.mutate(undefined, {
       onSuccess: (pedido) => {
         onOpenChange(false)
-        navigate(`/comanda/${pedido.tableId}/${encodeURIComponent(pedido.customerName)}`)
+        navigate(`/comanda/${pedido.mesaId}/${encodeURIComponent(pedido.nomeCliente)}`)
       },
     })
   }

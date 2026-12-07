@@ -6,14 +6,14 @@ import { renderWithProviders } from '@/shared/test'
 
 const pedido: PedidoResposta = {
   id: 'abcdef12-0000-0000-0000-000000000000',
-  tableId: 't1',
-  tableName: 'Mesa 1',
-  customerName: 'Ana',
-  items: [{ dishId: 'd4', dishName: 'Burger Monolito', price: 30, quantity: 2, notes: 'sem cebola' }],
-  status: 'Created',
-  comandaClosed: false,
-  createdAt: '2026-10-31T12:00:00Z',
-  updatedAt: '2026-10-31T12:00:00Z',
+  mesaId: 't1',
+  nomeMesa: 'Mesa 1',
+  nomeCliente: 'Ana',
+  itens: [{ pratoId: 'd4', nomePrato: 'Burger Monolito', preco: 30, quantidade: 2, observacao: 'sem cebola' }],
+  status: 'Criado',
+  comandaFechada: false,
+  criadoEm: '2026-10-31T12:00:00Z',
+  atualizadoEm: '2026-10-31T12:00:00Z',
 } as PedidoResposta
 
 describe('cartão do pedido', () => {

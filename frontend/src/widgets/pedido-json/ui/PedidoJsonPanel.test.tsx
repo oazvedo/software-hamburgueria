@@ -9,15 +9,15 @@ import { renderWithProviders } from '@/shared/test'
 const burger = mockPratos[3]
 const jsonText = () => document.querySelector('pre')?.textContent ?? ''
 
-beforeEach(() => usePedidoStore.setState({ tableId: 't1', customerName: '', items: [] }))
+beforeEach(() => usePedidoStore.setState({ mesaId: 't1', nomeCliente: '', itens: [] }))
 
 describe('painel JSON', () => {
   it('001/CA-02: o JSON reflete na hora o prato adicionado e a quantidade alterada', async () => {
     renderWithProviders(<PedidoJsonPanel />)
-    expect(jsonText()).not.toContain(burger.name)
+    expect(jsonText()).not.toContain(burger.nome)
 
     act(() => usePedidoStore.getState().addDish(burger))
-    expect(jsonText()).toContain(`"dish": "${burger.name}"`)
+    expect(jsonText()).toContain(`"dish": "${burger.nome}"`)
     expect(jsonText()).toContain('"quantity": 1')
 
     await userEvent.click(screen.getByRole('button', { name: 'Aumentar' }))
@@ -25,7 +25,7 @@ describe('painel JSON', () => {
   })
 
   it('001/CA-02: a observação digitada aparece no JSON', async () => {
-    usePedidoStore.setState({ items: [] })
+    usePedidoStore.setState({ itens: [] })
     act(() => usePedidoStore.getState().addDish(burger))
     renderWithProviders(<PedidoJsonPanel />)
 
@@ -49,11 +49,11 @@ describe('painel JSON', () => {
   it('003/CA-03: adicionar o mesmo prato pelo cardápio não passa de 20', () => {
     for (let i = 0; i < 25; i++) act(() => usePedidoStore.getState().addDish(burger))
 
-    expect(usePedidoStore.getState().items[0].quantity).toBe(20)
+    expect(usePedidoStore.getState().itens[0].quantidade).toBe(20)
   })
 
   it('006/CA-04: sem mesa escolhida, a instrução aparece como texto comum', () => {
-    usePedidoStore.setState({ tableId: null })
+    usePedidoStore.setState({ mesaId: null })
     act(() => usePedidoStore.getState().addDish(burger))
     renderWithProviders(<PedidoJsonPanel />)
 

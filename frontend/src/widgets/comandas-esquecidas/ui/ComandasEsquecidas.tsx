@@ -30,18 +30,18 @@ export function ComandasEsquecidas() {
       <p className="mt-1 text-xs text-muted-foreground">Confira com o salão antes de fechar: fechar não dá para desfazer.</p>
       <ul className="mt-3 flex flex-col gap-2">
         {idle.map((c) => (
-          <li key={`${c.tableId}-${c.customerName}`} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <li key={`${c.mesaId}-${c.nomeCliente}`} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="text-foreground">
-              {c.tableName} · <span className="font-medium">{c.customerName}</span>{' '}
+              {c.nomeMesa} · <span className="font-medium">{c.nomeCliente}</span>{' '}
               <span className="text-xs text-muted-foreground">
-                último pedido {since(c.lastOrderAt)}, <DataText>{c.orders}</DataText> {c.orders === 1 ? 'pedido' : 'pedidos'}
+                último pedido {since(c.ultimoPedidoEm)}, <DataText>{c.pedidos}</DataText> {c.pedidos === 1 ? 'pedido' : 'pedidos'}
               </span>
             </span>
             <Button
               size="sm"
               variant="outline"
               disabled={close.isPending}
-              onClick={() => close.mutate({ tableId: c.tableId, customerName: c.customerName })}
+              onClick={() => close.mutate({ tableId: c.mesaId, customerName: c.nomeCliente })}
             >
               <Lock />
               Fechar comanda

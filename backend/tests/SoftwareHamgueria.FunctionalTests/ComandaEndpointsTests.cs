@@ -73,7 +73,7 @@ public class ComandaEndpointsTests(HamgueriaApiFactory factory)
         var response = await _api.FecharComandaAsync(await _api.PrimeiraMesaIdAsync(), " ");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["Informe o nome da comanda."], (await _api.ReadProblemAsync(response)).Errors!["customerName"]);
+        Assert.Equal(["Informe o nome da comanda."], (await _api.ReadProblemAsync(response)).Errors!["nomeCliente"]);
     }
 
     [Fact(DisplayName = "003/CA-05: fechar comanda com nome de 61 caracteres é recusado")]
@@ -82,15 +82,15 @@ public class ComandaEndpointsTests(HamgueriaApiFactory factory)
         var response = await _api.FecharComandaAsync(await _api.PrimeiraMesaIdAsync(), new string('a', 61));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("customerName", (await _api.ReadProblemAsync(response)).Errors!.Keys);
+        Assert.Contains("nomeCliente", (await _api.ReadProblemAsync(response)).Errors!.Keys);
     }
 
     [Fact(DisplayName = "003/CA-05: consultar comanda sem nome é recusado no formato padrão")]
     public async Task GetComanda_WithoutCustomer_Returns400()
     {
-        var response = await _api.Http.GetAsync($"/api/order/comanda?tableId={await _api.PrimeiraMesaIdAsync()}&customer=");
+        var response = await _api.Http.GetAsync($"/api/pedido/comanda?mesaId={await _api.PrimeiraMesaIdAsync()}&cliente=");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("customer", (await _api.ReadProblemAsync(response)).Errors!.Keys);
+        Assert.Contains("cliente", (await _api.ReadProblemAsync(response)).Errors!.Keys);
     }
 }

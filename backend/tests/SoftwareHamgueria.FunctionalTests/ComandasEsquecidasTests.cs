@@ -14,7 +14,7 @@ public class ComandasEsquecidasTests(HamgueriaApiFactory factory)
         await using var db = new NpgsqlConnection(factory.ConnectionString);
         await db.OpenAsync();
         await using var insert = new NpgsqlCommand("""
-            INSERT INTO "Orders" ("Id", "TableId", "CustomerName", "Status", "CreatedAt", "UpdatedAt")
+            INSERT INTO "Pedidos" ("Id", "MesaId", "NomeCliente", "Status", "CriadoEm", "AtualizadoEm")
             VALUES (gen_random_uuid(), @t, @c, @s, now() - @age, now() - @age)
             """, db);
         insert.Parameters.AddWithValue("t", mesaId);
@@ -38,7 +38,7 @@ public class ComandasEsquecidasTests(HamgueriaApiFactory factory)
         await OrderAtAsync(mesa, closed, TimeSpan.FromHours(10));
         (await kitchen.FecharComandaAsync(mesa, closed)).EnsureSuccessStatusCode();
 
-        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
+        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/pedido/comandas/esquecidas?horas=6", kitchen.Json))!;
 
         var item = Assert.Single(idle, c => c.NomeCliente == forgotten);
         Assert.Equal(1, item.Pedidos);
@@ -57,7 +57,7 @@ public class ComandasEsquecidasTests(HamgueriaApiFactory factory)
         await OrderAtAsync(mesa, nome, TimeSpan.FromHours(10));
         await OrderAtAsync(mesa, nome.ToLowerInvariant(), TimeSpan.FromHours(1));
 
-        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
+        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/pedido/comandas/esquecidas?horas=6", kitchen.Json))!;
 
         Assert.DoesNotContain(idle, c => string.Equals(c.NomeCliente, nome, StringComparison.OrdinalIgnoreCase));
     }
@@ -76,13 +76,13 @@ public class ComandasEsquecidasTests(HamgueriaApiFactory factory)
         await using (var db = new NpgsqlConnection(factory.ConnectionString))
         {
             await db.OpenAsync();
-            await using var back = new NpgsqlCommand("""UPDATE "ComandaClosures" SET "ClosedAt" = now() - interval '20 hours' WHERE "CustomerName" = @n""", db);
+            await using var back = new NpgsqlCommand("""UPDATE "FechamentosComanda" SET "FechadoEm" = now() - interval '20 hours' WHERE "NomeCliente" = @n""", db);
             back.Parameters.AddWithValue("n", nome);
             await back.ExecuteNonQueryAsync();
         }
         await OrderAtAsync(mesa, nome, TimeSpan.FromHours(8));
 
-        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/order/comandas/idle?hours=6", kitchen.Json))!;
+        var idle = (await kitchen.Http.GetFromJsonAsync<List<ComandaEsquecidaDto>>("/api/pedido/comandas/esquecidas?horas=6", kitchen.Json))!;
 
         Assert.Equal(1, Assert.Single(idle, c => c.NomeCliente == nome).Pedidos);
     }
@@ -90,13 +90,13 @@ public class ComandasEsquecidasTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "025/CA-03 (falha): sem login da cozinha, a lista é negada; horas fora de 1 a 72, recusadas")]
     public async Task IdleComandas_Guards()
     {
-        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateApiClient().Http.GetAsync("/api/order/comandas/idle")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateApiClient().Http.GetAsync("/api/pedido/comandas/esquecidas")).StatusCode);
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
 
-        var response = await kitchen.Http.GetAsync("/api/order/comandas/idle?hours=0");
+        var response = await kitchen.Http.GetAsync("/api/pedido/comandas/esquecidas?horas=0");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["As horas vão de 1 a 72."], (await kitchen.ReadProblemAsync(response)).Errors!["hours"]);
+        Assert.Equal(["As horas vão de 1 a 72."], (await kitchen.ReadProblemAsync(response)).Errors!["horas"]);
     }
 }

@@ -20,7 +20,7 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var pedido = (await _api.ReadAsync<PedidoRespostaDto>(response))!;
-        Assert.Equal($"/api/Order/{pedido.Id}", response.Headers.Location?.AbsolutePath, ignoreCase: true);
+        Assert.Equal($"/api/pedido/{pedido.Id}", response.Headers.Location?.AbsolutePath, ignoreCase: true);
         Assert.Equal(StatusPedido.Criado, pedido.Status);
         Assert.Equal(cliente, pedido.NomeCliente);
         var item = Assert.Single(pedido.Itens);
@@ -38,7 +38,7 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await _api.ReadProblemAsync(response);
         Assert.Equal(ProblemBody.Validation, problem.Type);
-        Assert.Equal(["Informe o nome da comanda."], problem.Errors!["customerName"]);
+        Assert.Equal(["Informe o nome da comanda."], problem.Errors!["nomeCliente"]);
     }
 
     [Fact(DisplayName = "001/CA-05: pedido com prato inativo é recusado com o nome do prato")]
@@ -47,10 +47,10 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
         // Its own dish, so disabling it never affects the seeded menu other tests use.
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
-        var criado = await admin.Http.PostAsJsonAsync("/api/dish",
+        var criado = await admin.Http.PostAsJsonAsync("/api/prato",
             new CriarPratoDto($"Inativo {Guid.NewGuid():N}", "teste", 10, Categoria.Entradas), admin.Json);
         var prato = (await admin.ReadAsync<PratoRespostaDto>(criado))!;
-        (await admin.Http.PatchAsync($"/api/dish/{prato.Id}/disable", null)).EnsureSuccessStatusCode();
+        (await admin.Http.PatchAsync($"/api/prato/{prato.Id}/desativar", null)).EnsureSuccessStatusCode();
 
         var response = await _api.EnviarPedidoAsync(new CriarPedidoDto(
             await _api.PrimeiraMesaIdAsync(), ApiClient.ClienteUnico(), [new ItemPedidoDto(prato.Id, 1)]));
@@ -126,7 +126,7 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
         var response = await _api.EnviarPedidoAsync(new CriarPedidoDto(await _api.PrimeiraMesaIdAsync(), cliente, []));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["O pedido precisa de pelo menos um item."], (await _api.ReadProblemAsync(response)).Errors!["items"]);
+        Assert.Equal(["O pedido precisa de pelo menos um item."], (await _api.ReadProblemAsync(response)).Errors!["itens"]);
         await AssertNothingSavedAsync(cliente);
     }
 
@@ -139,7 +139,7 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
         var (response, cliente) = await PostAsync(quantidade);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["A quantidade do item 1 vai de 1 a 20."], (await _api.ReadProblemAsync(response)).Errors!["items[0].quantity"]);
+        Assert.Equal(["A quantidade do item 1 vai de 1 a 20."], (await _api.ReadProblemAsync(response)).Errors!["itens[0].quantidade"]);
         await AssertNothingSavedAsync(cliente);
     }
 
@@ -163,11 +163,11 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
     {
         var pedido = await _api.CriarPedidoAsync(ApiClient.ClienteUnico());
 
-        var response = await _api.Http.PutAsJsonAsync($"/api/order/{pedido.Id}",
+        var response = await _api.Http.PutAsJsonAsync($"/api/pedido/{pedido.Id}",
             new AtualizarPedidoDto([new ItemPedidoDto(pedido.Itens[0].PratoId, 0)]), _api.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("items[0].quantity", (await _api.ReadProblemAsync(response)).Errors!.Keys);
+        Assert.Contains("itens[0].quantidade", (await _api.ReadProblemAsync(response)).Errors!.Keys);
         Assert.Equal(1, (await _api.ObterPedidoAsync(pedido.Id)).Itens[0].Quantidade);
     }
 
@@ -178,7 +178,7 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["A observação do item 1 pode ter no máximo 200 caracteres."],
-            (await _api.ReadProblemAsync(response)).Errors!["items[0].notes"]);
+            (await _api.ReadProblemAsync(response)).Errors!["itens[0].observacao"]);
     }
 
     [Fact(DisplayName = "003/CA-05: nome de comanda com 61 caracteres é recusado e com 60 é aceito")]
@@ -189,7 +189,7 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
 
         Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
         Assert.Equal(["O nome da comanda pode ter no máximo 60 caracteres."],
-            (await _api.ReadProblemAsync(tooLong)).Errors!["customerName"]);
+            (await _api.ReadProblemAsync(tooLong)).Errors!["nomeCliente"]);
         Assert.Equal(HttpStatusCode.Created, atLimit.StatusCode);
     }
 
@@ -198,6 +198,6 @@ public class PedidoEndpointsTests(HamgueriaApiFactory factory)
     {
         var (response, _) = await PostAsync(quantidade: 0, cliente: "");
 
-        Assert.Equal(["customerName", "items[0].quantity"], (await _api.ReadProblemAsync(response)).Errors!.Keys.Order());
+        Assert.Equal(["itens[0].quantidade", "nomeCliente"], (await _api.ReadProblemAsync(response)).Errors!.Keys.Order());
     }
 }

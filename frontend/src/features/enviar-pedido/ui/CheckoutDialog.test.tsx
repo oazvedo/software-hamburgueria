@@ -12,7 +12,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 const burger = mockPratos[3]
 
 beforeEach(() => {
-  usePedidoStore.setState({ tableId: 't1', customerName: '', items: [] })
+  usePedidoStore.setState({ mesaId: 't1', nomeCliente: '', itens: [] })
   usePedidoStore.getState().addDish(burger)
 })
 
@@ -32,19 +32,19 @@ async function openAndSend(name: string) {
 
 describe('checkout com recusa do servidor', () => {
   it('003/CA-11: o motivo do nome da comanda aparece abaixo do campo e o carrinho fica como estava', async () => {
-    server.use(http.post('/api/order', () => validationProblem({ customerName: ['Informe o nome da comanda.'] })))
+    server.use(http.post('/api/pedido', () => validationProblem({ nomeCliente: ['Informe o nome da comanda.'] })))
 
     const input = await openAndSend('Ana')
 
     const message = await screen.findByText('Informe o nome da comanda.')
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(input.getAttribute('aria-describedby')).toBe(message.id)
-    expect(usePedidoStore.getState().items).toHaveLength(1)
+    expect(usePedidoStore.getState().itens).toHaveLength(1)
   })
 
   it('003/CA-11: o motivo de um item aparece com o nome do prato', async () => {
     server.use(
-      http.post('/api/order', () =>
+      http.post('/api/pedido', () =>
         validationProblem({ 'items[0].quantity': ['A quantidade do item 1 vai de 1 a 20.'] }),
       ),
     )
@@ -52,11 +52,11 @@ describe('checkout com recusa do servidor', () => {
     await openAndSend('Ana')
 
     const alert = await screen.findByRole('alert')
-    expect(within(alert).getByText(`${burger.name}: A quantidade do item 1 vai de 1 a 20.`)).toBeTruthy()
+    expect(within(alert).getByText(`${burger.nome}: A quantidade do item 1 vai de 1 a 20.`)).toBeTruthy()
   })
 
   it('003/CA-11: editar o nome limpa o motivo antigo', async () => {
-    server.use(http.post('/api/order', () => validationProblem({ customerName: ['Informe o nome da comanda.'] })))
+    server.use(http.post('/api/pedido', () => validationProblem({ nomeCliente: ['Informe o nome da comanda.'] })))
 
     const input = await openAndSend('Ana')
     await screen.findByText('Informe o nome da comanda.')
@@ -69,19 +69,19 @@ describe('checkout com recusa do servidor', () => {
   it('003/CA-01: pedido válido é enviado sem mostrar erro', async () => {
     await openAndSend('Ana')
 
-    await vi.waitFor(() => expect(usePedidoStore.getState().items).toHaveLength(0))
+    await vi.waitFor(() => expect(usePedidoStore.getState().itens).toHaveLength(0))
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
 
 describe('checkout: copy e janela (spec 006)', () => {
   const openComanda = {
-    id: 'o1', tableId: 't1', tableName: 'Mesa 1', customerName: 'Ana', items: [], status: 'Created',
-    comandaClosed: false, createdAt: '2026-10-31T12:00:00Z', updatedAt: '2026-10-31T12:00:00Z',
+    id: 'o1', mesaId: 't1', nomeMesa: 'Mesa 1', nomeCliente: 'Ana', itens: [], status: 'Criado',
+    comandaFechada: false, criadoEm: '2026-10-31T12:00:00Z', atualizadoEm: '2026-10-31T12:00:00Z',
   }
 
   it('006/CA-08: a opção de nova comanda não tem emoji e vem com ícone fora do leitor de tela', async () => {
-    server.use(http.get('/api/order/table/:tableId', () => HttpResponse.json([openComanda])))
+    server.use(http.get('/api/pedido/mesa/:mesaId', () => HttpResponse.json([openComanda])))
     renderWithProviders(<CheckoutDialog open onOpenChange={() => {}} />)
 
     const trigger = await screen.findByRole('combobox')

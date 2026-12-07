@@ -6,7 +6,7 @@ import { renderWithProviders } from '@/shared/test'
 
 describe('comanda', () => {
   it('006/CA-04: comanda fechada mostra a instrução como texto comum', async () => {
-    await criarPedido({ tableId: 't1', customerName: 'Bia', items: [{ dishId: 'd4', quantity: 1 }] })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Bia', itens: [{ pratoId: 'd4', quantidade: 1 }] })
     await fecharComanda('t1', 'Bia')
 
     renderWithProviders(<ComandaPage />, { route: '/comanda/t1/Bia', path: '/comanda/:tableId/:customerName' })

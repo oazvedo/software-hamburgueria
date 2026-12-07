@@ -55,13 +55,13 @@ function ComandaRow({ tableId, comanda, mine }: { tableId: string; comanda: Resu
 export function ComandasMesaPage() {
   const { tableId = '' } = useParams<{ tableId: string }>()
   const { data: pedidos, isLoading } = usePedidosMesa(tableId)
-  const myTable = usePedidoStore((s) => s.tableId)
-  const myName = usePedidoStore((s) => s.customerName.trim())
+  const myTable = usePedidoStore((s) => s.mesaId)
+  const myName = usePedidoStore((s) => s.nomeCliente.trim())
 
   const comandas = resumirComandas(pedidos ?? [])
   const open = comandas.filter((c) => !c.closed).length
   const tableTotal = comandas.reduce((sum, c) => sum + c.total, 0)
-  const tableName = pedidos?.[0]?.tableName
+  const tableName = pedidos?.[0]?.nomeMesa
 
   return (
     <div className="flex min-h-full flex-col">

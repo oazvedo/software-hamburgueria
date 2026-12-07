@@ -13,11 +13,5 @@ public class FechamentoComandaConfiguration : IEntityTypeConfiguration<Fechament
         builder.Property(c => c.Id).ValueGeneratedNever(); // the domain generates ids (spec 024, same fix as ItemPedido in 005)
         builder.Property(c => c.NomeCliente).IsRequired().HasMaxLength(Limits.NomeCliente);
         builder.HasIndex(c => new { c.MesaId, c.NomeCliente }).IsUnique();
-
-        // Nomes antigos na base até a migration de renomeação (spec 027, T08).
-        builder.ToTable("ComandaClosures");
-        builder.Property(c => c.MesaId).HasColumnName("TableId");
-        builder.Property(c => c.NomeCliente).HasColumnName("CustomerName");
-        builder.Property(c => c.FechadoEm).HasColumnName("ClosedAt");
     }
 }

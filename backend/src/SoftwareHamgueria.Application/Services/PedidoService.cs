@@ -70,13 +70,13 @@ public class PedidoService(
     }
 
     /// <summary>
-    /// Open comandas with no new order for <paramref name="hours"/> hours, 1 to 72 (spec 025): the kitchen is warned
+    /// Open comandas with no new order for <paramref name="horas"/> hours, 1 to 72 (spec 025): the kitchen is warned
     /// and decides. A comanda is open when it was never closed or got an order after the last closing.
     /// </summary>
     public async Task<IReadOnlyList<ComandaEsquecidaDto>> ListarComandasEsquecidasAsync(int horas)
     {
         if (horas is < 1 or > 72)
-            throw new ValidationException([new FluentValidation.Results.ValidationFailure("hours", "As horas vão de 1 a 72.")]);
+            throw new ValidationException([new FluentValidation.Results.ValidationFailure("horas", "As horas vão de 1 a 72.")]);
         var rows = await pedidoRepository.ListarPedidosDeComandasEsquecidasDesdeAsync(DateTime.UtcNow - TimeSpan.FromHours(horas));
         var fechamentos = MapaDeFechamentos(await comandaRepository.ListarAsync());
         var idle = new List<ComandaEsquecidaDto>();

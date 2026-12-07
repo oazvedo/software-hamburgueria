@@ -12,7 +12,7 @@ import {
 
 export function SelectMesa() {
   const { data: mesas, isLoading } = useMesas()
-  const tableId = usePedidoStore((s) => s.tableId)
+  const tableId = usePedidoStore((s) => s.mesaId)
   const setTable = usePedidoStore((s) => s.setTable)
 
   // Self-heal a stale/persisted tableId that no longer exists in the current
@@ -34,7 +34,7 @@ export function SelectMesa() {
       <SelectContent>
         {mesas?.map((t) => (
           <SelectItem key={t.id} value={t.id}>
-            {t.tableName}
+            {t.nome}
           </SelectItem>
         ))}
       </SelectContent>

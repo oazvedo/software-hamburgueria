@@ -10,10 +10,10 @@ export interface StatusMeta {
 
 // Friendly, deploy-themed labels for each backend status.
 export const STATUS_META: Record<StatusPedido, StatusMeta> = {
-  Draft: { label: 'Rascunho', hint: 'pedido ainda em staging', tone: 'muted' },
-  Created: { label: 'Em produção', hint: 'buildando na cozinha…', tone: 'active' },
-  Done: { label: 'Servido', hint: 'deploy concluído', tone: 'success' },
-  Cancelled: { label: 'Cancelado', hint: 'rollback aplicado', tone: 'destructive' },
+  Rascunho: { label: 'Rascunho', hint: 'pedido ainda em staging', tone: 'muted' },
+  Criado: { label: 'Em produção', hint: 'buildando na cozinha…', tone: 'active' },
+  Pronto: { label: 'Servido', hint: 'deploy concluído', tone: 'success' },
+  Cancelado: { label: 'Cancelado', hint: 'rollback aplicado', tone: 'destructive' },
 }
 
 export type StageState = 'complete' | 'active' | 'pending' | 'failed'
@@ -33,16 +33,16 @@ const STAGES: Array<{ key: string; label: string; hint: string }> = [
 
 // Rank of the stage a status currently sits at.
 const STATUS_RANK: Record<StatusPedido, number> = {
-  Draft: 0,
-  Created: 1,
-  Done: 3, // beyond the last stage → everything complete
-  Cancelled: 1,
+  Rascunho: 0,
+  Criado: 1,
+  Pronto: 3, // beyond the last stage → everything complete
+  Cancelado: 1,
 }
 
 /** Derives the deploy pipeline (3 stages) for a given order status. */
 export function obterPipeline(status: StatusPedido): PipelineStage[] {
   const rank = STATUS_RANK[status]
-  const cancelled = status === 'Cancelled'
+  const cancelled = status === 'Cancelado'
 
   return STAGES.map((stage, i) => {
     let state: StageState
@@ -60,5 +60,5 @@ export function obterPipeline(status: StatusPedido): PipelineStage[] {
 }
 
 export function estaFinalizado(status: StatusPedido): boolean {
-  return status === 'Done' || status === 'Cancelled'
+  return status === 'Pronto' || status === 'Cancelado'
 }

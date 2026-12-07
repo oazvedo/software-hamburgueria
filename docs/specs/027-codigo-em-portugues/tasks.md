@@ -60,7 +60,7 @@
   - Verificação: `cd frontend && npm test -- routes && npm run e2e` → verde
 
 ## Fase 3: contrato da API e banco em português (PR 3, atômico)
-- [ ] **T08. Migration de renomeação, triggers e testes dela**
+- [x] **T08. Migration de renomeação, triggers e testes dela**
   - Arquivos: tirar `ToTable`/`HasColumnName` das `Configurations`, `Migrations/<data>_RenomearParaPortugues.cs`
     (escrita à mão: `RenameTable`, `RenameColumn`, `RenameIndex`, `RENAME CONSTRAINT` de `PK_*`/`FK_*`, triggers
     `audit_changes` recriados com `'AtualizadoEm'`, `Down` inverso), `AppDbContextModelSnapshot.cs`, SQL cru do
@@ -72,13 +72,13 @@
     - `dotnet ef migrations add Conferencia ...` → vazia; depois apagar
     - `dotnet test --project backend/tests/SoftwareHamgueria.FunctionalTests --filter-class "*.MigrationRenomearTests"` → verde
 
-- [ ] **T09. Contrato da API em português**
+- [x] **T09. Contrato da API em português**
   - Arquivos: tirar `[JsonPropertyName]`, `[JsonStringEnumMemberName]` e o `NomesDoContrato`; `Controllers/*` com as
     rotas, queries e cabeçalho novos; `API.http`; `FunctionalTests/*` (`ApiClient`, rotas, payloads, chaves de `errors`)
   - Cobre: CA-02, CA-07, CA-08, CA-09
   - Verificação: `dotnet test --solution backend/SoftwareHamgueria.slnx` → verde
 
-- [ ] **T10. Tela, MSW e e2e no contrato novo**
+- [x] **T10. Tela, MSW e e2e no contrato novo**
   - Arquivos: `entities/*/api/*`, `entities/*/model/types.ts`, `entities/prato/model/categories.ts`,
     `entities/pedido/model/*`, `entities/audit/model/types.ts`, `shared/mocks/*` (+ testes), `shared/api/problem.ts`,
     `entities/pedido/model/pedidoStore.ts` (`version` + `migrate`) e o teste dele, `e2e/*`
@@ -103,3 +103,6 @@
 ## Backlog
 <!-- Achados da simplify e da revisão que ficam fora do escopo desta spec. Um item por linha, com o motivo. -->
 - A navegação do cabeçalho mostra `~/menu`, mas a rota agora é `/cardapio`. Trocar é mudança de texto de tela (RN-01): fica para uma spec de copy.
+- A tela inicial mostra `curl -X POST softwarehamgueria.com/api/order`, rota que deixou de existir na fase 3. Trocar para `/api/pedido` é texto de tela (RN-01): mesma spec de copy do item acima.
+- Tipos internos de resumo ainda com campos em inglês (`comanda.customerName`, `mesa.tableId` em `widgets/mesas-cozinha`, `pages/comandas-mesa`, variáveis do `useFecharComanda`). Não são contrato. Ficam para a T11 (o `nomes-antigos.sh` aponta).
+- `SoftwareHamgueria.API.http` ainda é o `weatherforecast` do modelo do .NET: não cita nenhuma rota do Hamgueria.

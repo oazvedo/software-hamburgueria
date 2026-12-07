@@ -17,7 +17,7 @@ const validation = {
   title: 'Alguns dados não passaram na checagem.',
   status: 400,
   traceId: '00-abc',
-  errors: { customerName: ['Informe o nome da comanda.'], 'items[0].quantity': ['A quantidade do item 1 vai de 1 a 20.'] },
+  errors: { nomeCliente: ['Informe o nome da comanda.'], 'itens[0].quantidade': ['A quantidade do item 1 vai de 1 a 20.'] },
 }
 
 describe('leitura do erro do servidor', () => {
@@ -26,8 +26,8 @@ describe('leitura do erro do servidor', () => {
 
     expect(readProblem(error)?.type).toBe(problemTypes.validation)
     expect(fieldErrors(error)).toEqual({
-      customerName: 'Informe o nome da comanda.',
-      'items[0].quantity': 'A quantidade do item 1 vai de 1 a 20.',
+      nomeCliente: 'Informe o nome da comanda.',
+      'itens[0].quantidade': 'A quantidade do item 1 vai de 1 a 20.',
     })
   })
 

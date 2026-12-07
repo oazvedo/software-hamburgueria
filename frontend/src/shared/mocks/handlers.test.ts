@@ -25,11 +25,11 @@ describe('020: lista da cozinha limitada no modo simulado', () => {
   it('020/CA-02: finalizado há mais de 24 h some; em andamento antigo continua', async () => {
     const old = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
     const pedido = (id: string, status: string) => ({
-      id, tableId: 't1', tableName: 'Mesa 01', customerName: id, items: [], status, createdAt: old, updatedAt: old,
+      id, mesaId: 't1', nomeMesa: 'Mesa 01', nomeCliente: id, itens: [], status, criadoEm: old, atualizadoEm: old,
     })
-    localStorage.setItem('hamgueria-mock-orders', JSON.stringify([pedido('ativo-velho', 'Created'), pedido('servido-velho', 'Done')]))
+    localStorage.setItem('hamgueria-mock-pedidos', JSON.stringify([pedido('ativo-velho', 'Criado'), pedido('servido-velho', 'Pronto')]))
 
-    const response = await fetch(new URL('/api/order', location.origin), { headers: { Authorization: 'Bearer mock-kitchen-jwt' } })
+    const response = await fetch(new URL('/api/pedido', location.origin), { headers: { Authorization: 'Bearer mock-kitchen-jwt' } })
     const ids = ((await response.json()) as Array<{ id: string }>).map((o) => o.id)
 
     expect(ids).toEqual(['ativo-velho'])
@@ -38,11 +38,11 @@ describe('020: lista da cozinha limitada no modo simulado', () => {
   it('020/CA-03: com mais de 500 em andamento, volta exatamente os 500 mais recentes', async () => {
     const pedido = (i: number) => {
       const at = new Date(Date.now() - i * 60_000).toISOString()
-      return { id: `lote-${i}`, tableId: 't1', tableName: 'Mesa 01', customerName: `Lote ${i}`, items: [], status: 'Created', createdAt: at, updatedAt: at }
+      return { id: `lote-${i}`, mesaId: 't1', nomeMesa: 'Mesa 01', nomeCliente: `Lote ${i}`, itens: [], status: 'Criado', criadoEm: at, atualizadoEm: at }
     }
-    localStorage.setItem('hamgueria-mock-orders', JSON.stringify(Array.from({ length: 520 }, (_, i) => pedido(i + 1))))
+    localStorage.setItem('hamgueria-mock-pedidos', JSON.stringify(Array.from({ length: 520 }, (_, i) => pedido(i + 1))))
 
-    const response = await fetch(new URL('/api/order', location.origin), { headers: { Authorization: 'Bearer mock-kitchen-jwt' } })
+    const response = await fetch(new URL('/api/pedido', location.origin), { headers: { Authorization: 'Bearer mock-kitchen-jwt' } })
     const ids = ((await response.json()) as Array<{ id: string }>).map((o) => o.id)
 
     expect(ids).toHaveLength(500)

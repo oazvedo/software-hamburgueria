@@ -29,7 +29,7 @@ describe('fechar comanda', () => {
   })
 
   it('003/CA-12: sem resposta do servidor, o aviso usa o texto da tela', async () => {
-    server.use(http.post('/api/order/comanda/close', () => HttpResponse.error()))
+    server.use(http.post('/api/pedido/comanda/fechar', () => HttpResponse.error()))
 
     await close('Ana')
 

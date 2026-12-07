@@ -4,11 +4,11 @@ import { usePedidoStore } from '@/entities/pedido'
 import { Header } from '@/widgets/header'
 import { renderWithProviders } from '@/shared/test'
 
-beforeEach(() => usePedidoStore.setState({ tableId: null, customerName: '', items: [] }))
+beforeEach(() => usePedidoStore.setState({ mesaId: null, nomeCliente: '', itens: [] }))
 
 describe('header', () => {
   it('007/CA-01: com a mesa escolhida e sem nome, o atalho de comandas aparece', () => {
-    usePedidoStore.setState({ tableId: 't1' })
+    usePedidoStore.setState({ mesaId: 't1' })
     renderWithProviders(<Header />)
 
     expect(screen.getByRole('link', { name: '~/comandas' }).getAttribute('href')).toBe('/comandas/t1')
@@ -22,7 +22,7 @@ describe('header', () => {
   })
 
   it('007/CA-03: com mesa e nome, os dois atalhos aparecem', () => {
-    usePedidoStore.setState({ tableId: 't1', customerName: 'Ana' })
+    usePedidoStore.setState({ mesaId: 't1', nomeCliente: 'Ana' })
     renderWithProviders(<Header />)
 
     expect(screen.getByRole('link', { name: '~/comanda' }).getAttribute('href')).toBe('/comanda/t1/Ana')

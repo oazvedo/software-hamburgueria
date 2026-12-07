@@ -3,8 +3,8 @@ import { usePedidoStore } from '@/entities/pedido'
 import { ThemeToggle } from '@/shared/ui/molecules'
 
 export function Header() {
-  const tableId = usePedidoStore((s) => s.tableId)
-  const customerName = usePedidoStore((s) => s.customerName)
+  const tableId = usePedidoStore((s) => s.mesaId)
+  const customerName = usePedidoStore((s) => s.nomeCliente)
   const hasComanda = Boolean(tableId && customerName.trim())
 
   const linkClass =

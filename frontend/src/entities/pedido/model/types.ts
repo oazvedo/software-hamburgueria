@@ -1,34 +1,34 @@
 import type { CategoriaPrato } from '@/shared/api/contracts'
 
 // Mirrors the backend OrderStatus enum (serialized as string).
-export type StatusPedido = 'Created' | 'Draft' | 'Cancelled' | 'Done'
+export type StatusPedido = 'Criado' | 'Rascunho' | 'Cancelado' | 'Pronto'
 
 export interface ItemPedido {
-  dishId: string
-  name: string
-  category: CategoriaPrato
-  price: number
-  quantity: number
-  notes: string
+  pratoId: string
+  nome: string
+  categoria: CategoriaPrato
+  preco: number
+  quantidade: number
+  observacao: string
 }
 
 export interface RascunhoPedido {
-  tableId: string | null
-  customerName: string
-  items: ItemPedido[]
+  mesaId: string | null
+  nomeCliente: string
+  itens: ItemPedido[]
 }
 
 // Payload the backend expects (CreateOrderDto).
 export interface CriarPedidoPayload {
-  tableId: string
-  customerName: string
-  items: Array<{ dishId: string; quantity: number; notes?: string }>
+  mesaId: string
+  nomeCliente: string
+  itens: Array<{ pratoId: string; quantidade: number; observacao?: string }>
 }
 
 /** What the cart needs to know about a dish; any dish of the menu fits (no import of entities/dish, ADR 0011). */
 export interface PratoDisponivel {
   id: string
-  name: string
-  price: number
-  category: CategoriaPrato
+  nome: string
+  preco: number
+  categoria: CategoriaPrato
 }
