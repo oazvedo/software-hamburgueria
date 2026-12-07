@@ -1,6 +1,6 @@
 using System.Net.Http.Json;
 using Npgsql;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Domain.Entities;
 using SoftwareHamgueria.FunctionalTests.Infrastructure;
 
@@ -8,10 +8,10 @@ namespace SoftwareHamgueria.FunctionalTests;
 
 public class KitchenListTests(HamgueriaApiFactory factory)
 {
-    private async Task<Guid> InsertOrderAsync(string customer, int status, TimeSpan age)
+    private async Task<Guid> InsertOrderAsync(string cliente, int status, TimeSpan age)
     {
         var id = Guid.NewGuid();
-        var tableId = await factory.CreateApiClient().FirstTableIdAsync();
+        var mesaId = await factory.CreateApiClient().PrimeiraMesaIdAsync();
         await using var db = new NpgsqlConnection(factory.ConnectionString);
         await db.OpenAsync();
         await using var insert = new NpgsqlCommand("""
@@ -19,8 +19,8 @@ public class KitchenListTests(HamgueriaApiFactory factory)
             VALUES (@id, @table, @customer, @status, now() - @age, now() - @age)
             """, db);
         insert.Parameters.AddWithValue("id", id);
-        insert.Parameters.AddWithValue("table", tableId);
-        insert.Parameters.AddWithValue("customer", customer);
+        insert.Parameters.AddWithValue("table", mesaId);
+        insert.Parameters.AddWithValue("customer", cliente);
         insert.Parameters.AddWithValue("status", status);
         insert.Parameters.AddWithValue("age", age);
         await insert.ExecuteNonQueryAsync();
@@ -31,13 +31,13 @@ public class KitchenListTests(HamgueriaApiFactory factory)
     public async Task KitchenList_IsBounded()
     {
         // Stored as the enum's int: the test reads it from the enum instead of hard-coding the order.
-        var oldActive = await InsertOrderAsync(ApiClient.UniqueCustomer("Velho"), (int)OrderStatus.Created, TimeSpan.FromDays(3));
-        var oldDone = await InsertOrderAsync(ApiClient.UniqueCustomer("Velho"), (int)OrderStatus.Done, TimeSpan.FromDays(3));
-        var recentDone = await InsertOrderAsync(ApiClient.UniqueCustomer("Recente"), (int)OrderStatus.Done, TimeSpan.FromHours(2));
+        var oldActive = await InsertOrderAsync(ApiClient.ClienteUnico("Velho"), (int)StatusPedido.Criado, TimeSpan.FromDays(3));
+        var oldDone = await InsertOrderAsync(ApiClient.ClienteUnico("Velho"), (int)StatusPedido.Pronto, TimeSpan.FromDays(3));
+        var recentDone = await InsertOrderAsync(ApiClient.ClienteUnico("Recente"), (int)StatusPedido.Pronto, TimeSpan.FromHours(2));
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
 
-        var ids = (await kitchen.Http.GetFromJsonAsync<List<OrderResponseDto>>("/api/order", kitchen.Json))!.Select(o => o.Id).ToList();
+        var ids = (await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/order", kitchen.Json))!.Select(o => o.Id).ToList();
 
         Assert.Contains(oldActive, ids);
         Assert.Contains(recentDone, ids);
@@ -51,7 +51,7 @@ public class KitchenListTests(HamgueriaApiFactory factory)
         await using var isolated = new HamgueriaApiFactory();
         await isolated.InitializeAsync();
         var kitchen = isolated.CreateApiClient();
-        var tableId = await kitchen.FirstTableIdAsync();
+        var mesaId = await kitchen.PrimeiraMesaIdAsync();
         await using (var db = new NpgsqlConnection(isolated.ConnectionString))
         {
             await db.OpenAsync();
@@ -61,15 +61,15 @@ public class KitchenListTests(HamgueriaApiFactory factory)
                 SELECT gen_random_uuid(), @table, 'Lote ' || i, @status, now() - make_interval(mins => i), now() - make_interval(mins => i)
                 FROM generate_series(1, 520) AS i
                 """, db);
-            insert.Parameters.AddWithValue("table", tableId);
-            insert.Parameters.AddWithValue("status", (int)OrderStatus.Created);
+            insert.Parameters.AddWithValue("table", mesaId);
+            insert.Parameters.AddWithValue("status", (int)StatusPedido.Criado);
             await insert.ExecuteNonQueryAsync();
         }
         await kitchen.LoginAsAdminAsync();
 
-        var names = (await kitchen.Http.GetFromJsonAsync<List<OrderResponseDto>>("/api/order", kitchen.Json))!.Select(o => o.CustomerName).ToList();
+        var names = (await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/order", kitchen.Json))!.Select(o => o.NomeCliente).ToList();
 
-        Assert.Equal(SoftwareHamgueria.Application.Services.OrderService.KitchenMaxOrders, names.Count);
+        Assert.Equal(SoftwareHamgueria.Application.Services.PedidoService.KitchenMaxOrders, names.Count);
         Assert.Equal("Lote 1", names[0]);
         Assert.Contains("Lote 500", names);
         Assert.DoesNotContain("Lote 501", names);

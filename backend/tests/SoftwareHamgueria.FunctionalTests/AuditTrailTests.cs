@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using SoftwareHamgueria.Application.DTOs.Audit;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Domain.Entities;
 using SoftwareHamgueria.FunctionalTests.Infrastructure;
 
@@ -11,17 +11,17 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
 {
     private const string Screen = "http://localhost:5173/menu";
 
-    private async Task<OrderResponseDto> CreateOrderAs(ApiClient api, string author, string customer)
+    private async Task<PedidoRespostaDto> CreateOrderAs(ApiClient api, string author, string customer)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/order")
         {
-            Content = JsonContent.Create(await api.BuildOrderAsync(customer), options: api.Json),
+            Content = JsonContent.Create(await api.MontarPedidoAsync(customer), options: api.Json),
         };
         request.Headers.Add("X-Author-Name", Uri.EscapeDataString(author));
         request.Headers.Add("X-Frontend-Url", Screen);
         var response = await api.Http.SendAsync(request);
         response.EnsureSuccessStatusCode();
-        return (await api.ReadAsync<OrderResponseDto>(response))!;
+        return (await api.ReadAsync<PedidoRespostaDto>(response))!;
     }
 
     private async Task<AuditPageDto> AuditAsync(ApiClient admin, string table, Guid rowId)
@@ -35,7 +35,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
     public async Task CustomerOrder_IsAudited_WithAuthorAndScreen()
     {
         var api = factory.CreateApiClient();
-        var order = await CreateOrderAs(api, "João Ção", ApiClient.UniqueCustomer("Audit"));
+        var order = await CreateOrderAs(api, "João Ção", ApiClient.ClienteUnico("Audit"));
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
 
@@ -46,7 +46,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
         Assert.Equal(Screen, entry.FrontendUrl);
         Assert.False(string.IsNullOrEmpty(entry.RequestId));
         Assert.Null(entry.OldValues);
-        Assert.Contains(order.CustomerName, entry.NewValues);
+        Assert.Contains(order.NomeCliente, entry.NewValues);
         var itemRows = (await admin.Http.GetFromJsonAsync<AuditPageDto>($"/api/audit?table=OrderItems&pageSize=200", admin.Json))!;
         Assert.Contains(itemRows.Items, i => i.Operation == "INSERT" && i.NewValues!.Contains(order.Id.ToString()));
     }
@@ -55,11 +55,11 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
     public async Task KitchenStatusChange_IsAudited_WithChangedFields()
     {
         var api = factory.CreateApiClient();
-        var order = await api.CreateOrderAsync(ApiClient.UniqueCustomer("Audit"));
+        var order = await api.CriarPedidoAsync(ApiClient.ClienteUnico("Audit"));
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
 
-        (await admin.SetStatusAsync(order.Id, OrderStatus.Done)).EnsureSuccessStatusCode();
+        (await admin.MudarStatusAsync(order.Id, StatusPedido.Pronto)).EnsureSuccessStatusCode();
 
         var update = (await AuditAsync(admin, "Orders", order.Id)).Items.First(e => e.Operation == "UPDATE");
         Assert.Equal(ApiClient.AdminUsername, update.Author);
@@ -71,16 +71,16 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
     public async Task UpdatingItems_RecordsDeleteAndInsert()
     {
         var api = factory.CreateApiClient();
-        var order = await api.CreateOrderAsync(ApiClient.UniqueCustomer("Audit"));
-        var other = (await api.GetDishesAsync()).First(d => d.IsActive && d.Id != order.Items[0].DishId);
+        var order = await api.CriarPedidoAsync(ApiClient.ClienteUnico("Audit"));
+        var other = (await api.ListarPratosAsync()).First(d => d.Ativo && d.Id != order.Itens[0].PratoId);
 
-        (await api.UpdateOrderAsync(order.Id, new UpdateOrderDto([new OrderItemDto(other.Id, 2)]))).EnsureSuccessStatusCode();
+        (await api.AtualizarPedidoAsync(order.Id, new AtualizarPedidoDto([new ItemPedidoDto(other.Id, 2)]))).EnsureSuccessStatusCode();
 
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
         var items = (await admin.Http.GetFromJsonAsync<AuditPageDto>("/api/audit?table=OrderItems&pageSize=200", admin.Json))!
             .Items.Where(i => (i.OldValues ?? i.NewValues)!.Contains(order.Id.ToString())).ToList();
-        Assert.Contains(items, i => i.Operation == "DELETE" && i.OldValues!.Contains(order.Items[0].DishId.ToString()));
+        Assert.Contains(items, i => i.Operation == "DELETE" && i.OldValues!.Contains(order.Itens[0].PratoId.ToString()));
         Assert.Contains(items, i => i.Operation == "INSERT" && i.NewValues!.Contains(other.Id.ToString()));
         Assert.All(items, i => Assert.Equal("anônimo", i.Author));
     }

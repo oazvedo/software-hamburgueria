@@ -27,7 +27,7 @@ public class OutboxTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "017/CA-01: criar o pedido grava o evento no outbox, na mesma transação")]
     public async Task CreatingAnOrder_StagesItsEvent()
     {
-        var order = await factory.CreateApiClient().CreateOrderAsync(ApiClient.UniqueCustomer("Outbox"));
+        var order = await factory.CreateApiClient().CriarPedidoAsync(ApiClient.ClienteUnico("Outbox"));
 
         Assert.Equal(1, factory.Publisher.Count("order.created", order.Id.ToString()));
     }
@@ -35,7 +35,7 @@ public class OutboxTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "017/CA-02 (falha): se gravar o pedido falha, o evento também não fica")]
     public async Task FailedWrite_LeavesNoEvent()
     {
-        var customer = ApiClient.UniqueCustomer("Atomico");
+        var customer = ApiClient.ClienteUnico("Atomico");
         // Test-only trigger that makes this one customer's insert fail inside the transaction.
         var fn = $"test_fail_{Guid.NewGuid():N}";
         await ExecAsync($"""
@@ -46,7 +46,7 @@ public class OutboxTests(HamgueriaApiFactory factory)
         try
         {
             var api = factory.CreateApiClient();
-            var response = await api.PostOrderAsync(await api.BuildOrderAsync(customer));
+            var response = await api.EnviarPedidoAsync(await api.MontarPedidoAsync(customer));
 
             Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
             // No order event may point at an order that does not exist. Only order.* rows count: other tests in this

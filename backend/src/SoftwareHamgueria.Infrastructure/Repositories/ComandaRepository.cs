@@ -7,24 +7,24 @@ namespace SoftwareHamgueria.Infrastructure.Repositories;
 
 public class ComandaRepository(AppDbContext context) : IComandaRepository
 {
-    public Task<ComandaClosure?> GetAsync(Guid tableId, string customerName) =>
-        context.ComandaClosures.FirstOrDefaultAsync(
-            c => c.TableId == tableId && c.CustomerName.ToLower() == customerName.ToLower());
+    public Task<FechamentoComanda?> GetAsync(Guid mesaId, string nomeCliente) =>
+        context.FechamentosComanda.FirstOrDefaultAsync(
+            c => c.MesaId == mesaId && c.NomeCliente.ToLower() == nomeCliente.ToLower());
 
-    public async Task<IEnumerable<ComandaClosure>> GetForTableAsync(Guid tableId) =>
-        await context.ComandaClosures.Where(c => c.TableId == tableId).ToListAsync();
+    public async Task<IEnumerable<FechamentoComanda>> ListarPorMesaAsync(Guid mesaId) =>
+        await context.FechamentosComanda.Where(c => c.MesaId == mesaId).ToListAsync();
 
-    public async Task<IEnumerable<ComandaClosure>> GetAllAsync() =>
-        await context.ComandaClosures.ToListAsync();
+    public async Task<IEnumerable<FechamentoComanda>> ListarAsync() =>
+        await context.FechamentosComanda.ToListAsync();
 
-    public async Task UpsertAsync(Guid tableId, string customerName)
+    public async Task RegistrarFechamentoAsync(Guid mesaId, string nomeCliente)
     {
-        var existing = await context.ComandaClosures.FirstOrDefaultAsync(
-            c => c.TableId == tableId && c.CustomerName.ToLower() == customerName.ToLower());
+        var existing = await context.FechamentosComanda.FirstOrDefaultAsync(
+            c => c.MesaId == mesaId && c.NomeCliente.ToLower() == nomeCliente.ToLower());
         if (existing is null)
-            context.ComandaClosures.Add(new ComandaClosure(tableId, customerName));
+            context.FechamentosComanda.Add(new FechamentoComanda(mesaId, nomeCliente));
         else
-            existing.Touch();
+            existing.RenovarFechamento();
         await context.SaveChangesAsync();
     }
 }

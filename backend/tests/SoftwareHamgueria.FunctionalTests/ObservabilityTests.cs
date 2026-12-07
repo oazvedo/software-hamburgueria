@@ -23,7 +23,7 @@ public class ObservabilityTests(HamgueriaApiFactory factory)
         listener.SetMeasurementEventCallback<long>((_, value, _, _) => Interlocked.Add(ref created, value));
         listener.Start();
 
-        await factory.CreateApiClient().CreateOrderAsync(ApiClient.UniqueCustomer("Otel"));
+        await factory.CreateApiClient().CriarPedidoAsync(ApiClient.ClienteUnico("Otel"));
 
         Assert.True(Interlocked.Read(ref created) >= 1);
     }

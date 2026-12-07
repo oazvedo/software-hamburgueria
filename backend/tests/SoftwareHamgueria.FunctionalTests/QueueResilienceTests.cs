@@ -1,5 +1,5 @@
 using System.Net;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.FunctionalTests.Infrastructure;
 
 namespace SoftwareHamgueria.FunctionalTests;
@@ -13,22 +13,22 @@ public class QueueDownAtStartupTests
     {
         await using var api = await BrokerApiFactory.StartAsync(brokerUp: false);
         var client = api.CreateApiClient();
-        var customer = ApiClient.UniqueCustomer("Fila");
+        var customer = ApiClient.ClienteUnico("Fila");
 
         // CA-02: reading and the kitchen login do not depend on the queue.
-        Assert.NotEmpty(await client.GetDishesAsync());
-        var tableId = await client.FirstTableIdAsync();
-        Assert.Empty(await client.GetComandaAsync(tableId, customer));
+        Assert.NotEmpty(await client.ListarPratosAsync());
+        var tableId = await client.PrimeiraMesaIdAsync();
+        Assert.Empty(await client.ObterComandaAsync(tableId, customer));
         await client.LoginAsAdminAsync();
         Assert.Equal(HttpStatusCode.OK, (await client.Http.GetAsync("/api/order")).StatusCode);
 
         // CA-03: create, update and cancel succeed with the queue down; the events wait.
-        var order = await client.CreateOrderAsync(customer, tableId);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetOrderResponseAsync(order.Id)).StatusCode);
-        var update = new UpdateOrderDto([new OrderItemDto(order.Items[0].DishId, 2)]);
-        var updated = await client.UpdateOrderAsync(order.Id, update);
+        var order = await client.CriarPedidoAsync(customer, tableId);
+        Assert.Equal(HttpStatusCode.OK, (await client.ObterPedidoRespostaAsync(order.Id)).StatusCode);
+        var update = new AtualizarPedidoDto([new ItemPedidoDto(order.Itens[0].PratoId, 2)]);
+        var updated = await client.AtualizarPedidoAsync(order.Id, update);
         Assert.True(updated.IsSuccessStatusCode, $"{updated.StatusCode}: {await updated.Content.ReadAsStringAsync()}");
-        Assert.True((await client.CancelAsync(order.Id)).IsSuccessStatusCode);
+        Assert.True((await client.CancelarAsync(order.Id)).IsSuccessStatusCode);
 
         // CA-07: main health stays healthy; details show the queue down and 3 events waiting.
         Assert.Equal("Healthy", await client.Http.GetStringAsync("/api/health"));
@@ -60,20 +60,20 @@ public class QueueOutageWhileRunningTests
     {
         await using var api = await BrokerApiFactory.StartAsync(brokerUp: true);
         var client = api.CreateApiClient();
-        var tableId = await client.FirstTableIdAsync();
+        var tableId = await client.PrimeiraMesaIdAsync();
 
         // CA-01: broker up, the event is sent right away.
         await BrokerApiFactory.Eventually(async () =>
             (await api.GetHealthDetailsAsync()).GetProperty("queue").GetString() == "Healthy",
             TimeSpan.FromSeconds(30), "o envio devia conectar na fila");
-        var first = await client.CreateOrderAsync(ApiClient.UniqueCustomer("Fila"), tableId);
+        var first = await client.CriarPedidoAsync(ApiClient.ClienteUnico("Fila"), tableId);
         Assert.Equal([("order.created", first.Id.ToString())], await api.ReceiveEventsAsync(1));
 
         // CA-05: the queue drops with the API running; the order still succeeds.
         await api.StopBrokerAsync();
-        var during = await client.PostOrderAsync(await client.BuildOrderAsync(ApiClient.UniqueCustomer("Fila"), tableId));
+        var during = await client.EnviarPedidoAsync(await client.MontarPedidoAsync(ApiClient.ClienteUnico("Fila"), tableId));
         Assert.Equal(HttpStatusCode.Created, during.StatusCode);
-        var second = (await client.ReadAsync<OrderResponseDto>(during))!;
+        var second = (await client.ReadAsync<PedidoRespostaDto>(during))!;
 
         await api.StartBrokerAsync();
         Assert.Equal([("order.created", second.Id.ToString())], await api.ReceiveEventsAsync(1));
@@ -108,7 +108,7 @@ public class QueueTelemetryTests
 
         await using var api = await BrokerApiFactory.StartAsync(brokerUp: true);
         var client = api.CreateApiClient();
-        var order = await client.CreateOrderAsync(ApiClient.UniqueCustomer("Otel"));
+        var order = await client.CriarPedidoAsync(ApiClient.ClienteUnico("Otel"));
         await api.ReceiveEventsAsync(1);
 
         // The counter moves when the broker's confirm returns, which can come after the test queue already got the
