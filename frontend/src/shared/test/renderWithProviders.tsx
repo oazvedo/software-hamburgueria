@@ -12,9 +12,9 @@ export function QueryWrapper({ children }: { children: ReactNode }) {
 }
 
 interface Options {
-  /** Current URL, e.g. `/order/123`. */
+  /** Current URL, e.g. `/pedido/123`. */
   route?: string
-  /** Route pattern the element is mounted on, e.g. `/order/:id`. */
+  /** Route pattern the element is mounted on, e.g. `/pedido/:id`. */
   path?: string
 }
 

@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { mockDishes } from '@/shared/mocks/data'
+import { mockPratos } from '@/shared/mocks/data'
 import { problemTypes, type ApiProblem } from '@/shared/api/problem'
 
 // 003/CA-13: the mocks refuse the same input with the same messages and format as the server.
 // The cases and messages below are the ones asserted by the server tests (OrderValidatorsTests,
 // DishTableValidatorsTests, OrderEndpointsTests). Change both sides together.
 
-const dish = mockDishes[3] // Burger Monolito
-const item = (quantity = 1, notes?: string) => ({ dishId: dish.id, quantity, notes })
-const order = (overrides: Record<string, unknown> = {}) => ({ tableId: 't1', customerName: 'Ana', items: [item()], ...overrides })
+const prato = mockPratos[3] // Burger Monolito
+const item = (quantity = 1, notes?: string) => ({ dishId: prato.id, quantity, notes })
+const pedido = (overrides: Record<string, unknown> = {}) => ({ tableId: 't1', customerName: 'Ana', items: [item()], ...overrides })
 
 async function send(method: string, url: string, body: unknown, token?: string) {
   const response = await fetch(`${location.origin}${url}`, {
@@ -26,16 +26,16 @@ async function adminToken() {
 }
 
 afterEach(() => {
-  dish.isActive = true
+  prato.isActive = true
 })
 
 describe('003/CA-13: recusas do modo simulado iguais às do servidor', () => {
   it('003/CA-01: pedido no limite (20 unidades, observação de 200) é criado', async () => {
-    expect((await send('POST', '/api/order', order({ items: [item(20, 'x'.repeat(200))] }))).status).toBe(201)
+    expect((await send('POST', '/api/order', pedido({ items: [item(20, 'x'.repeat(200))] }))).status).toBe(201)
   })
 
   it('003/CA-02: pedido sem itens', async () => {
-    const r = await send('POST', '/api/order', order({ items: [] }))
+    const r = await send('POST', '/api/order', pedido({ items: [] }))
     expect(r.status).toBe(400)
     expect(r.type).toContain('application/problem+json')
     expect(r.body).toMatchObject({ type: problemTypes.validation, errors: { items: ['O pedido precisa de pelo menos um item.'] } })
@@ -43,12 +43,12 @@ describe('003/CA-13: recusas do modo simulado iguais às do servidor', () => {
   })
 
   it.each([0, -1, 21])('003/CA-03: quantidade %i', async (quantity) => {
-    const r = await send('POST', '/api/order', order({ items: [item(quantity)] }))
+    const r = await send('POST', '/api/order', pedido({ items: [item(quantity)] }))
     expect(r.body?.errors).toEqual({ 'items[0].quantity': ['A quantidade do item 1 vai de 1 a 20.'] })
   })
 
   it('003/CA-03: soma do mesmo prato acima de 20', async () => {
-    const r = await send('POST', '/api/order', order({ items: [item(15), item(6)] }))
+    const r = await send('POST', '/api/order', pedido({ items: [item(15), item(6)] }))
     expect(Object.keys(r.body?.errors ?? {})).toEqual(['items[1].quantity'])
   })
 
@@ -58,7 +58,7 @@ describe('003/CA-13: recusas do modo simulado iguais às do servidor', () => {
   })
 
   it('003/CA-04: observação com 201 caracteres', async () => {
-    const r = await send('POST', '/api/order', order({ items: [item(1, 'x'.repeat(201))] }))
+    const r = await send('POST', '/api/order', pedido({ items: [item(1, 'x'.repeat(201))] }))
     expect(r.body?.errors).toEqual({ 'items[0].notes': ['A observação do item 1 pode ter no máximo 200 caracteres.'] })
   })
 
@@ -67,18 +67,18 @@ describe('003/CA-13: recusas do modo simulado iguais às do servidor', () => {
     ['   ', 'Informe o nome da comanda.'],
     ['a'.repeat(61), 'O nome da comanda pode ter no máximo 60 caracteres.'],
   ])('003/CA-05: nome de comanda "%s"', async (customerName, message) => {
-    const r = await send('POST', '/api/order', order({ customerName }))
+    const r = await send('POST', '/api/order', pedido({ customerName }))
     expect(r.body?.errors).toEqual({ customerName: [message] })
     const close = await send('POST', '/api/order/comanda/close', { tableId: 't1', customerName })
     expect(close.body?.errors).toEqual({ customerName: [message] })
   })
 
   it('003/CA-05: nome com 60 caracteres é aceito', async () => {
-    expect((await send('POST', '/api/order', order({ customerName: 'a'.repeat(60) }))).status).toBe(201)
+    expect((await send('POST', '/api/order', pedido({ customerName: 'a'.repeat(60) }))).status).toBe(201)
   })
 
   it('003/CA-06: dois problemas de uma vez', async () => {
-    const r = await send('POST', '/api/order', order({ customerName: '', items: [item(0)] }))
+    const r = await send('POST', '/api/order', pedido({ customerName: '', items: [item(0)] }))
     expect(Object.keys(r.body?.errors ?? {}).sort()).toEqual(['customerName', 'items[0].quantity'])
   })
 
@@ -90,7 +90,7 @@ describe('003/CA-13: recusas do modo simulado iguais às do servidor', () => {
       description: ['A descrição do prato pode ter no máximo 1000 caracteres.'],
       price: ['O preço do prato precisa ser maior que zero.'],
     })
-    const zero = await send('PUT', `/api/dish/${dish.id}`, { name: 'a'.repeat(201), description: '', price: 0, category: 'X' }, token)
+    const zero = await send('PUT', `/api/dish/${prato.id}`, { name: 'a'.repeat(201), description: '', price: 0, category: 'X' }, token)
     expect(Object.keys(zero.body?.errors ?? {}).sort()).toEqual(['category', 'name', 'price'])
   })
 
@@ -108,19 +108,19 @@ describe('003/CA-13: recusas do modo simulado iguais às do servidor', () => {
   })
 
   it('003/CA-09: prato inativo, prato e mesa inexistentes', async () => {
-    dish.isActive = false
-    const inactive = await send('POST', '/api/order', order())
+    prato.isActive = false
+    const inactive = await send('POST', '/api/order', pedido())
     expect(inactive).toMatchObject({
       status: 400,
       body: { type: problemTypes.businessRule, detail: 'O prato Burger Monolito não está disponível.' },
     })
-    dish.isActive = true
+    prato.isActive = true
 
-    const unknownDish = await send('POST', '/api/order', order({ items: [{ dishId: 'nope', quantity: 1 }] }))
-    expect(unknownDish).toMatchObject({ status: 404, body: { detail: 'O prato informado não existe.' } })
+    const pratoDesconhecido = await send('POST', '/api/order', pedido({ items: [{ dishId: 'nope', quantity: 1 }] }))
+    expect(pratoDesconhecido).toMatchObject({ status: 404, body: { detail: 'O prato informado não existe.' } })
 
-    const unknownTable = await send('POST', '/api/order', order({ tableId: 'nope' }))
-    expect(unknownTable).toMatchObject({ status: 404, body: { detail: 'A mesa informada não existe.' } })
+    const mesaDesconhecida = await send('POST', '/api/order', pedido({ tableId: 'nope' }))
+    expect(mesaDesconhecida).toMatchObject({ status: 404, body: { detail: 'A mesa informada não existe.' } })
   })
 
   it('001/CA-10: credenciais erradas no formato padrão', async () => {

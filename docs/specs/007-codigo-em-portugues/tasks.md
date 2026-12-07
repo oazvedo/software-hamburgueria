@@ -51,23 +51,26 @@
     ficam para sempre (ADR 0026). O consumidor segue desligado no `InfrastructureModule`, como antes.
 
 ## Fase 2: frontend interno (PR 2)
-- [ ] **T05. Entities `prato`, `mesa`, `pedido`**
+- [x] **T05. Entities `prato`, `mesa`, `pedido`**
   - Arquivos: `entities/{prato,mesa,pedido}/**` (tipos, API, store, UI e testes), `shared/api/queryKeys.ts`
   - Cobre: CA-01 (parcial)
   - Verificação: `cd frontend && npm test -- entities` → verde; `npm run build` → ok
 
-- [ ] **T06. Features, widgets e pages**
+- [x] **T06. Features, widgets e pages**
   - Arquivos: `features/{adicionar-prato,enviar-pedido,gerenciar-pedido,selecionar-mesa,fechar-comanda}/**`,
     `widgets/{catalogo-cardapio,pedido-json}/**`, `pages/{cardapio,status-pedido,pedidos-mesa,producao}/**`,
     `pages/comanda/**`, `widgets/header/**` (imports)
   - Cobre: CA-01, CA-02
   - Verificação: `cd frontend && npm test && npm run lint && npm run build` → verde; `sh scripts/ui/gate.sh` → sai 0
 
-- [ ] **T07. Rotas de tela em português com redirecionamento**
+- [x] **T07. Rotas de tela em português com redirecionamento**
   - Arquivos: `app/router/routes.tsx` (`/cardapio`, `/pedido/:id`; `/menu` e `/order/:id` redirecionam),
     links internos (`PedidoCard` etc.), `app/router/routes.test.tsx` (novo), `e2e/*` (rotas de tela)
   - Cobre: CA-05
   - Verificação: `cd frontend && npm test -- routes && npm run e2e` → verde
+  - Feito (fase 2): Vitest 75/75 (3 novos em `app/router/routes.test.tsx`), `e2e` 6/6, build, lint e
+    `sh scripts/ui/gate.sh` verdes. Os campos do JSON (`tableId`, `customerName`, `items`...), as ações do store
+    ligadas a eles (`setTable`, `setCustomerName`) e o JSON mostrado no painel do pedido ficam para a fase 3.
 
 ## Fase 3: contrato da API e banco em português (PR 3, atômico)
 - [ ] **T08. Migration de renomeação e testes dela**
@@ -120,3 +123,5 @@
   Decidir na T11 se entram na conferência de nomes antigos ou viram exceção.
 - Avisos `NU1902`/`NU1903` de vulnerabilidade em `System.Security.Cryptography.Pkcs` e `.Xml` 9.0.0 (dependência
   transitiva), anteriores a esta spec.
+- O rótulo da navegação continua `~/menu` com a rota em `/cardapio`: mudar o texto de tela fica fora desta spec
+  (RN-01). Candidato a uma spec de copy.

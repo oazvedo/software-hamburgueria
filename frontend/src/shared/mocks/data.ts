@@ -1,9 +1,9 @@
-import type { Dish } from '@/entities/dish/model/types'
-import type { Table } from '@/entities/table/model/types'
+import type { Prato } from '@/entities/prato/model/types'
+import type { Mesa } from '@/entities/mesa/model/types'
 
 const now = new Date().toISOString()
 
-export const mockDishes: Dish[] = [
+export const mockPratos: Prato[] = [
   // Estagiários (Starters)
   { id: 'd1', name: 'Bolinho de Estagiário', description: 'Pequeno, barato e vem em grande quantidade. Serve pra qualquer coisa.', price: 12.9, category: 'Starters', isActive: true, createdAt: now, updatedAt: now },
   { id: 'd2', name: 'Isca de Júnior Frita', description: 'Crocante por fora, ainda aprendendo por dentro.', price: 16.5, category: 'Starters', isActive: true, createdAt: now, updatedAt: now },
@@ -35,7 +35,7 @@ export const mockDishes: Dish[] = [
   { id: 'd20', name: 'Pudim CI/CD', description: 'Passou em todos os testes e foi entregue liso, sem furos.', price: 17.5, category: 'Dessert', isActive: true, createdAt: now, updatedAt: now },
 ]
 
-export const mockTables: Table[] = Array.from({ length: 8 }, (_, i) => ({
+export const mockMesas: Mesa[] = Array.from({ length: 8 }, (_, i) => ({
   id: `t${i + 1}`,
   tableName: `Mesa ${String(i + 1).padStart(2, '0')}`,
   isActive: true,

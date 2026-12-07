@@ -5,13 +5,13 @@ import { problemTypes } from '@/shared/api/problem'
 // Same rules and messages as the server validators (backend Application/Validators, ADR 0021).
 // Keep both in sync: validation.test.ts repeats the server's test cases (ADR 0013).
 export const limits = {
-  customerName: 60,
-  itemNotes: 200,
-  itemQuantityMin: 1,
-  itemQuantityMax: 20,
-  dishName: 200,
-  dishDescription: 1000,
-  tableName: 100,
+  nomeCliente: 60,
+  observacaoItem: 200,
+  quantidadeItemMin: 1,
+  quantidadeItemMax: 20,
+  nomePrato: 200,
+  descricaoPrato: 1000,
+  nomeMesa: 100,
 } as const
 
 const categories = ['Starters', 'Hamburgers', 'Salads', 'Drinks', 'Dessert']
@@ -33,23 +33,23 @@ function comandaName(errors: Errors, field: string, value: unknown) {
     errors,
     field,
     value,
-    limits.customerName,
+    limits.nomeCliente,
     'Informe o nome da comanda.',
-    `O nome da comanda pode ter no máximo ${limits.customerName} caracteres.`,
+    `O nome da comanda pode ter no máximo ${limits.nomeCliente} caracteres.`,
   )
 }
 
-function tableChosen(errors: Errors, field: string, value: unknown) {
+function mesaEscolhida(errors: Errors, field: string, value: unknown) {
   if (!value) add(errors, field, 'Escolha uma mesa.')
 }
 
-export interface ItemInput {
+export interface ItemPedidoEntrada {
   dishId?: string
   quantity?: number
   notes?: string | null
 }
 
-function orderItems(errors: Errors, items: ItemInput[] | undefined) {
+function itensPedido(errors: Errors, items: ItemPedidoEntrada[] | undefined) {
   if (!items || items.length === 0) {
     add(errors, 'items', 'O pedido precisa de pelo menos um item.')
     return
@@ -60,54 +60,54 @@ function orderItems(errors: Errors, items: ItemInput[] | undefined) {
     const path = `items[${i}]`
     const quantity = item.quantity ?? 0
     if (!item.dishId) add(errors, `${path}.dishId`, `Escolha o prato do item ${n}.`)
-    if (quantity < limits.itemQuantityMin || quantity > limits.itemQuantityMax) {
-      add(errors, `${path}.quantity`, `A quantidade do item ${n} vai de ${limits.itemQuantityMin} a ${limits.itemQuantityMax}.`)
+    if (quantity < limits.quantidadeItemMin || quantity > limits.quantidadeItemMax) {
+      add(errors, `${path}.quantity`, `A quantidade do item ${n} vai de ${limits.quantidadeItemMin} a ${limits.quantidadeItemMax}.`)
     } else if (item.dishId) {
       const total = (totals.get(item.dishId) ?? 0) + quantity
       totals.set(item.dishId, total)
-      if (total > limits.itemQuantityMax) {
-        add(errors, `${path}.quantity`, `O prato do item ${n} passa de ${limits.itemQuantityMax} unidades somando as repetições.`)
+      if (total > limits.quantidadeItemMax) {
+        add(errors, `${path}.quantity`, `O prato do item ${n} passa de ${limits.quantidadeItemMax} unidades somando as repetições.`)
       }
     }
-    if ((item.notes?.length ?? 0) > limits.itemNotes) {
-      add(errors, `${path}.notes`, `A observação do item ${n} pode ter no máximo ${limits.itemNotes} caracteres.`)
+    if ((item.notes?.length ?? 0) > limits.observacaoItem) {
+      add(errors, `${path}.notes`, `A observação do item ${n} pode ter no máximo ${limits.observacaoItem} caracteres.`)
     }
   })
 }
 
-export function validateCreateOrder(body: { tableId?: string; customerName?: string; items?: ItemInput[] }): Errors {
+export function validarCriarPedido(body: { tableId?: string; customerName?: string; items?: ItemPedidoEntrada[] }): Errors {
   const errors: Errors = {}
-  tableChosen(errors, 'tableId', body.tableId)
+  mesaEscolhida(errors, 'tableId', body.tableId)
   comandaName(errors, 'customerName', body.customerName)
-  orderItems(errors, body.items)
+  itensPedido(errors, body.items)
   return errors
 }
 
-export function validateUpdateOrder(body: { items?: ItemInput[] }): Errors {
+export function validarAtualizarPedido(body: { items?: ItemPedidoEntrada[] }): Errors {
   const errors: Errors = {}
-  orderItems(errors, body.items)
+  itensPedido(errors, body.items)
   return errors
 }
 
-export function validateComanda(tableField: string, nameField: string, tableId: unknown, name: unknown): Errors {
+export function validarComanda(campoMesa: string, nameField: string, tableId: unknown, name: unknown): Errors {
   const errors: Errors = {}
-  tableChosen(errors, tableField, tableId)
+  mesaEscolhida(errors, campoMesa, tableId)
   comandaName(errors, nameField, name)
   return errors
 }
 
-export function validateDish(body: { name?: string; description?: string; price?: number; category?: string }): Errors {
+export function validarPrato(body: { name?: string; description?: string; price?: number; category?: string }): Errors {
   const errors: Errors = {}
   requiredTrimmed(
     errors,
     'name',
     body.name,
-    limits.dishName,
+    limits.nomePrato,
     'Informe o nome do prato.',
-    `O nome do prato pode ter no máximo ${limits.dishName} caracteres.`,
+    `O nome do prato pode ter no máximo ${limits.nomePrato} caracteres.`,
   )
-  if ((body.description?.length ?? 0) > limits.dishDescription) {
-    add(errors, 'description', `A descrição do prato pode ter no máximo ${limits.dishDescription} caracteres.`)
+  if ((body.description?.length ?? 0) > limits.descricaoPrato) {
+    add(errors, 'description', `A descrição do prato pode ter no máximo ${limits.descricaoPrato} caracteres.`)
   }
   if (!(typeof body.price === 'number' && body.price > 0)) {
     add(errors, 'price', 'O preço do prato precisa ser maior que zero.')
@@ -116,15 +116,15 @@ export function validateDish(body: { name?: string; description?: string; price?
   return errors
 }
 
-export function validateTable(body: { tableName?: string }): Errors {
+export function validarMesa(body: { tableName?: string }): Errors {
   const errors: Errors = {}
   requiredTrimmed(
     errors,
     'tableName',
     body.tableName,
-    limits.tableName,
+    limits.nomeMesa,
     'Informe o nome da mesa.',
-    `O nome da mesa pode ter no máximo ${limits.tableName} caracteres.`,
+    `O nome da mesa pode ter no máximo ${limits.nomeMesa} caracteres.`,
   )
   return errors
 }

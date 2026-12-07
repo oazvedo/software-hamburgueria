@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { loginKitchen, placeOrder, skipRealWithoutApi, uniqueCustomer } from './support'
+import { loginKitchen, fazerPedido, skipRealWithoutApi, clienteUnico } from './support'
 
 skipRealWithoutApi()
 
@@ -17,8 +17,8 @@ test('001/CA-10: senha errada da cozinha é recusada', async ({ page }) => {
 })
 
 test('001/CA-11: a cozinha finaliza o pedido e o cliente vê "Servido"', async ({ page, context }) => {
-  const customer = uniqueCustomer('bia')
-  await placeOrder(page, customer)
+  const customer = clienteUnico('bia')
+  await fazerPedido(page, customer)
 
   const kitchen = await context.newPage()
   await loginKitchen(kitchen)

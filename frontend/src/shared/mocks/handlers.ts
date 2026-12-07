@@ -1,19 +1,19 @@
 import { http, HttpResponse } from 'msw'
-import { mockDishes, mockTables } from '@/shared/mocks/data'
+import { mockPratos, mockMesas } from '@/shared/mocks/data'
 import {
   hasErrors,
   problems,
-  validateComanda,
-  validateCreateOrder,
-  validateDish,
-  validateTable,
-  validateUpdateOrder,
-  type ItemInput,
+  validarComanda,
+  validarCriarPedido,
+  validarPrato,
+  validarMesa,
+  validarAtualizarPedido,
+  type ItemPedidoEntrada,
 } from '@/shared/mocks/validation'
 
 type MockStatus = 'Created' | 'Draft' | 'Cancelled' | 'Done'
 
-interface StoredOrder {
+interface PedidoGuardado {
   id: string
   tableId: string
   tableName: string
@@ -30,15 +30,15 @@ interface StoredOrder {
 // admin finalizes or cancels them.
 const STORE_KEY = 'hamgueria-mock-orders'
 
-function loadOrders(): StoredOrder[] {
+function carregarPedidos(): PedidoGuardado[] {
   try {
-    return JSON.parse(localStorage.getItem(STORE_KEY) ?? '[]') as StoredOrder[]
+    return JSON.parse(localStorage.getItem(STORE_KEY) ?? '[]') as PedidoGuardado[]
   } catch {
     return []
   }
 }
 
-function saveOrders(list: StoredOrder[]): void {
+function salvarPedidos(list: PedidoGuardado[]): void {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(list))
   } catch {
@@ -49,7 +49,7 @@ function saveOrders(list: StoredOrder[]): void {
 // Comanda closures: { "<tableId>|<lowercase name>": closedAt ISO }.
 const CLOSURES_KEY = 'hamgueria-mock-closures'
 
-function loadClosures(): Record<string, string> {
+function carregarFechamentos(): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(CLOSURES_KEY) ?? '{}') as Record<string, string>
   } catch {
@@ -57,7 +57,7 @@ function loadClosures(): Record<string, string> {
   }
 }
 
-function saveClosures(map: Record<string, string>): void {
+function salvarFechamentos(map: Record<string, string>): void {
   try {
     localStorage.setItem(CLOSURES_KEY, JSON.stringify(map))
   } catch {
@@ -65,13 +65,13 @@ function saveClosures(map: Record<string, string>): void {
   }
 }
 
-const closureKey = (tableId: string, name: string) => `${tableId}|${name.toLowerCase()}`
+const chaveFechamento = (tableId: string, name: string) => `${tableId}|${name.toLowerCase()}`
 
 // A comanda is closed for an order if it was closed at/after the order was placed.
-function withClosed(order: StoredOrder, closures = loadClosures()) {
-  const closedAt = closures[closureKey(order.tableId, order.customerName)]
-  const comandaClosed = Boolean(closedAt) && new Date(order.createdAt).getTime() <= new Date(closedAt).getTime()
-  return { ...order, comandaClosed }
+function comFechamento(pedido: PedidoGuardado, fechamentos = carregarFechamentos()) {
+  const closedAt = fechamentos[chaveFechamento(pedido.tableId, pedido.customerName)]
+  const comandaClosed = Boolean(closedAt) && new Date(pedido.createdAt).getTime() <= new Date(closedAt).getTime()
+  return { ...pedido, comandaClosed }
 }
 
 const MOCK_TOKEN = 'mock-kitchen-jwt'
@@ -81,31 +81,31 @@ function isAuthed(request: Request): boolean {
 }
 
 // Same order of checks as OrderService: dish exists, then dish is active (spec 003, CA-09).
-function resolveItems(items: ItemInput[]) {
-  const resolved: StoredOrder['items'] = []
+function resolverItens(items: ItemPedidoEntrada[]) {
+  const resolved: PedidoGuardado['items'] = []
   for (const it of items) {
-    const dish = mockDishes.find((d) => d.id === it.dishId)
-    if (!dish) return problems.notFound('O prato informado não existe.')
-    if (!dish.isActive) return problems.businessRule(`O prato ${dish.name} não está disponível.`)
-    const existing = resolved.find((r) => r.dishId === dish.id)
+    const prato = mockPratos.find((d) => d.id === it.dishId)
+    if (!prato) return problems.notFound('O prato informado não existe.')
+    if (!prato.isActive) return problems.businessRule(`O prato ${prato.name} não está disponível.`)
+    const existing = resolved.find((r) => r.dishId === prato.id)
     if (existing) {
       // Repeated dishes merge into one item (001/RN-04).
       existing.quantity += it.quantity ?? 0
       if (it.notes) existing.notes = it.notes
     } else {
-      resolved.push({ dishId: dish.id, dishName: dish.name, price: dish.price, quantity: it.quantity ?? 0, notes: it.notes ?? '' })
+      resolved.push({ dishId: prato.id, dishName: prato.name, price: prato.price, quantity: it.quantity ?? 0, notes: it.notes ?? '' })
     }
   }
   return resolved
 }
 
 // Kitchen-only dish and table writes: validated like the server, echoed back (no screen keeps them).
-function echoDish(id: string, body: Record<string, unknown>) {
+function ecoPrato(id: string, body: Record<string, unknown>) {
   const now = new Date().toISOString()
   return { ...body, id, name: String(body.name).trim(), isActive: true, createdAt: now, updatedAt: now }
 }
 
-function echoTable(id: string, body: { tableName?: string }) {
+function ecoMesa(id: string, body: { tableName?: string }) {
   const now = new Date().toISOString()
   return { id, tableName: String(body.tableName).trim(), isActive: true, createdAt: now, updatedAt: now }
 }
@@ -117,8 +117,8 @@ export const handlers = [
   http.get('/api/health/details', () =>
     HttpResponse.json({ status: 'Healthy', database: 'Healthy', queue: 'Healthy', pendingEvents: 0 }),
   ),
-  http.get('/api/dish', () => HttpResponse.json(mockDishes)),
-  http.get('/api/table', () => HttpResponse.json(mockTables)),
+  http.get('/api/dish', () => HttpResponse.json(mockPratos)),
+  http.get('/api/table', () => HttpResponse.json(mockMesas)),
 
   http.post('/api/auth/login', async ({ request }) => {
     const { username, password } = (await request.json()) as {
@@ -137,60 +137,60 @@ export const handlers = [
   http.post('/api/dish', async ({ request }) => {
     if (!isAuthed(request)) return problems.unauthorized()
     const body = (await request.json()) as Record<string, unknown>
-    const errors = validateDish(body)
+    const errors = validarPrato(body)
     if (hasErrors(errors)) return problems.validation(errors)
-    return HttpResponse.json(echoDish(crypto.randomUUID(), body), { status: 201 })
+    return HttpResponse.json(ecoPrato(crypto.randomUUID(), body), { status: 201 })
   }),
 
   http.put('/api/dish/:id', async ({ request, params }) => {
     if (!isAuthed(request)) return problems.unauthorized()
     const body = (await request.json()) as Record<string, unknown>
-    const errors = validateDish(body)
+    const errors = validarPrato(body)
     if (hasErrors(errors)) return problems.validation(errors)
-    if (!mockDishes.some((d) => d.id === params.id)) return problems.notFound('Prato não encontrado.')
-    return HttpResponse.json(echoDish(String(params.id), body))
+    if (!mockPratos.some((d) => d.id === params.id)) return problems.notFound('Prato não encontrado.')
+    return HttpResponse.json(ecoPrato(String(params.id), body))
   }),
 
   http.post('/api/table', async ({ request }) => {
     if (!isAuthed(request)) return problems.unauthorized()
     const body = (await request.json()) as { tableName?: string }
-    const errors = validateTable(body)
+    const errors = validarMesa(body)
     if (hasErrors(errors)) return problems.validation(errors)
-    return HttpResponse.json(echoTable(crypto.randomUUID(), body), { status: 201 })
+    return HttpResponse.json(ecoMesa(crypto.randomUUID(), body), { status: 201 })
   }),
 
   http.put('/api/table/:id', async ({ request, params }) => {
     if (!isAuthed(request)) return problems.unauthorized()
     const body = (await request.json()) as { tableName?: string }
-    const errors = validateTable(body)
+    const errors = validarMesa(body)
     if (hasErrors(errors)) return problems.validation(errors)
-    if (!mockTables.some((t) => t.id === params.id)) return problems.notFound('Mesa não encontrada.')
-    return HttpResponse.json(echoTable(String(params.id), body))
+    if (!mockMesas.some((t) => t.id === params.id)) return problems.notFound('Mesa não encontrada.')
+    return HttpResponse.json(ecoMesa(String(params.id), body))
   }),
 
   http.post('/api/order', async ({ request }) => {
-    const body = (await request.json()) as { tableId: string; customerName: string; items: ItemInput[] }
-    const errors = validateCreateOrder(body)
+    const body = (await request.json()) as { tableId: string; customerName: string; items: ItemPedidoEntrada[] }
+    const errors = validarCriarPedido(body)
     if (hasErrors(errors)) return problems.validation(errors)
-    const table = mockTables.find((t) => t.id === body.tableId)
-    if (!table) return problems.notFound('A mesa informada não existe.')
-    const items = resolveItems(body.items)
+    const mesa = mockMesas.find((t) => t.id === body.tableId)
+    if (!mesa) return problems.notFound('A mesa informada não existe.')
+    const items = resolverItens(body.items)
     if (!Array.isArray(items)) return items
     const now = new Date().toISOString()
-    const order: StoredOrder = {
+    const pedido: PedidoGuardado = {
       id: crypto.randomUUID(),
       tableId: body.tableId,
-      tableName: table.tableName,
+      tableName: mesa.tableName,
       customerName: body.customerName.trim(),
       items,
       status: 'Created',
       createdAt: now,
       updatedAt: now,
     }
-    const list = loadOrders()
-    list.push(order)
-    saveOrders(list)
-    return HttpResponse.json({ ...order, comandaClosed: false }, { status: 201 })
+    const list = carregarPedidos()
+    list.push(pedido)
+    salvarPedidos(list)
+    return HttpResponse.json({ ...pedido, comandaClosed: false }, { status: 201 })
   }),
 
   // Public: close (settle) a comanda so it leaves the active tabs.
@@ -199,39 +199,39 @@ export const handlers = [
       tableId: string
       customerName: string
     }
-    const errors = validateComanda('tableId', 'customerName', tableId, customerName)
+    const errors = validarComanda('tableId', 'customerName', tableId, customerName)
     if (hasErrors(errors)) return problems.validation(errors)
-    const closures = loadClosures()
-    closures[closureKey(tableId, customerName.trim())] = new Date().toISOString()
-    saveClosures(closures)
+    const fechamentos = carregarFechamentos()
+    fechamentos[chaveFechamento(tableId, customerName.trim())] = new Date().toISOString()
+    salvarFechamentos(fechamentos)
     return new HttpResponse(null, { status: 204 })
   }),
 
   // Kitchen board — requires the admin token.
   http.get('/api/order', ({ request }) => {
     if (!isAuthed(request)) return problems.unauthorized()
-    const closures = loadClosures()
-    return HttpResponse.json(loadOrders().map((o) => withClosed(o, closures)))
+    const fechamentos = carregarFechamentos()
+    return HttpResponse.json(carregarPedidos().map((o) => comFechamento(o, fechamentos)))
   }),
 
   http.patch('/api/order/:id/status', async ({ request, params }) => {
     if (!isAuthed(request)) return problems.unauthorized()
-    const list = loadOrders()
-    const order = list.find((o) => o.id === params.id)
-    if (!order) return problems.notFound('Pedido não encontrado.')
-    order.status = (await request.json()) as MockStatus
-    order.updatedAt = new Date().toISOString()
-    saveOrders(list)
+    const list = carregarPedidos()
+    const pedido = list.find((o) => o.id === params.id)
+    if (!pedido) return problems.notFound('Pedido não encontrado.')
+    pedido.status = (await request.json()) as MockStatus
+    pedido.updatedAt = new Date().toISOString()
+    salvarPedidos(list)
     return new HttpResponse(null, { status: 204 })
   }),
 
   http.patch('/api/order/:id/cancel', ({ params }) => {
-    const list = loadOrders()
-    const order = list.find((o) => o.id === params.id)
-    if (!order) return problems.notFound('Pedido não encontrado.')
-    order.status = 'Cancelled'
-    order.updatedAt = new Date().toISOString()
-    saveOrders(list)
+    const list = carregarPedidos()
+    const pedido = list.find((o) => o.id === params.id)
+    if (!pedido) return problems.notFound('Pedido não encontrado.')
+    pedido.status = 'Cancelled'
+    pedido.updatedAt = new Date().toISOString()
+    salvarPedidos(list)
     return new HttpResponse(null, { status: 204 })
   }),
 
@@ -239,44 +239,44 @@ export const handlers = [
   http.get('/api/order/comanda', ({ request }) => {
     const url = new URL(request.url)
     const tableId = url.searchParams.get('tableId')
-    const rawCustomer = url.searchParams.get('customer') ?? ''
-    const errors = validateComanda('tableId', 'customer', tableId, rawCustomer)
+    const clienteBruto = url.searchParams.get('customer') ?? ''
+    const errors = validarComanda('tableId', 'customer', tableId, clienteBruto)
     if (hasErrors(errors)) return problems.validation(errors)
-    const customer = rawCustomer.toLowerCase()
-    const closures = loadClosures()
-    const list = loadOrders()
+    const customer = clienteBruto.toLowerCase()
+    const fechamentos = carregarFechamentos()
+    const list = carregarPedidos()
       .filter((o) => o.tableId === tableId && o.customerName.toLowerCase() === customer)
-      .map((o) => withClosed(o, closures))
+      .map((o) => comFechamento(o, fechamentos))
     return HttpResponse.json(list)
   }),
 
   http.get('/api/order/table/:tableId', ({ params }) => {
-    const closures = loadClosures()
-    const list = loadOrders()
+    const fechamentos = carregarFechamentos()
+    const list = carregarPedidos()
       .filter((o) => o.tableId === params.tableId)
-      .map((o) => withClosed(o, closures))
+      .map((o) => comFechamento(o, fechamentos))
     return HttpResponse.json(list)
   }),
 
   http.put('/api/order/:id', async ({ request, params }) => {
-    const body = (await request.json()) as { items: ItemInput[] }
-    const errors = validateUpdateOrder(body)
+    const body = (await request.json()) as { items: ItemPedidoEntrada[] }
+    const errors = validarAtualizarPedido(body)
     if (hasErrors(errors)) return problems.validation(errors)
-    const list = loadOrders()
-    const order = list.find((o) => o.id === params.id)
-    if (!order) return problems.notFound('Pedido não encontrado.')
-    const items = resolveItems(body.items)
+    const list = carregarPedidos()
+    const pedido = list.find((o) => o.id === params.id)
+    if (!pedido) return problems.notFound('Pedido não encontrado.')
+    const items = resolverItens(body.items)
     if (!Array.isArray(items)) return items
-    order.items = items
-    order.status = 'Draft'
-    order.updatedAt = new Date().toISOString()
-    saveOrders(list)
-    return HttpResponse.json({ ...order, comandaClosed: false })
+    pedido.items = items
+    pedido.status = 'Draft'
+    pedido.updatedAt = new Date().toISOString()
+    salvarPedidos(list)
+    return HttpResponse.json({ ...pedido, comandaClosed: false })
   }),
 
   http.get('/api/order/:id', ({ params }) => {
-    const order = loadOrders().find((o) => o.id === params.id)
-    if (!order) return problems.notFound()
-    return HttpResponse.json(withClosed(order))
+    const pedido = carregarPedidos().find((o) => o.id === params.id)
+    if (!pedido) return problems.notFound()
+    return HttpResponse.json(comFechamento(pedido))
   }),
 ]
