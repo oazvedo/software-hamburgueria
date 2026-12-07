@@ -1,6 +1,6 @@
 # 0004. Backend em DDD com quatro camadas
 
-- **Status:** Aceito
+- **Status:** Aceito. Nomenclatura substituída por [0026](0026-codigo-com-nomes-de-dominio-em-portugues.md)
 - **Data:** 2026-10-31 (retroativo)
 
 ## Contexto

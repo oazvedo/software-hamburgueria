@@ -2,8 +2,9 @@
 
 **Software Hamgueria**: restaurante temático dev. Backend .NET 10 (DDD) + frontend React 19 (FSD), construído
 com IA seguindo um fluxo spec-driven (metodologia de `oazvedo/spec-driven-study`).
-Documentação em PT-BR. **Código em inglês** (`Dish`, `Order`, `Table`), exceto o termo de domínio `comanda`;
-textos de interface em português (ADR 0004).
+Documentação em PT-BR. **Nomes de domínio em português, sem acento, com sufixo técnico em inglês** (`Pedido`,
+`IPedidoRepository`, `CriarAsync`); a fila RabbitMQ fica em inglês (ADR 0026). Migração do código antigo na spec 007:
+até ela terminar, siga o nome que já está no arquivo. Textos de interface em português.
 
 ## Antes de qualquer coisa
 1. Leia os ADRs em `docs/adr/` (índice em `docs/adr/README.md`). **Eles são lei.** Se uma tarefa exigir

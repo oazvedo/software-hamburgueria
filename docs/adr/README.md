@@ -20,7 +20,7 @@ Formato MADR enxuto ([template.md](template.md)). Para criar um novo, use a skil
 | [0001](0001-registrar-decisoes-em-adrs.md) | Registrar decisões em ADRs | Aceito |
 | [0002](0002-fluxo-spec-driven-com-ia.md) | Fluxo spec-driven com IA | Aceito |
 | [0003](0003-monorepo.md) | Monorepo backend + frontend | Aceito |
-| [0004](0004-backend-ddd-em-quatro-camadas.md) | Backend em DDD com quatro camadas | Aceito |
+| [0004](0004-backend-ddd-em-quatro-camadas.md) | Backend em DDD com quatro camadas | Aceito (nomenclatura substituída por 0026) |
 | [0005](0005-postgresql-ef-core-migrations.md) | PostgreSQL + EF Core, migrations e seed na inicialização | Aceito |
 | [0006](0006-repositorio-persiste-a-propria-escrita.md) | Repositório persiste a própria escrita (sem Unit of Work) | Aceito |
 | [0007](0007-dtos-record-com-mapeamento-manual.md) | DTOs `record` com mapeamento manual | Aceito |
@@ -42,3 +42,4 @@ Formato MADR enxuto ([template.md](template.md)). Para criar um novo, use a skil
 | [0023](0023-deploy-em-ec2-com-docker-compose-e-caddy.md) | Deploy em uma instância EC2 com Docker Compose e Caddy | Aceito |
 | [0024](0024-segredos-por-variaveis-de-ambiente-validados-no-startup.md) | Segredos por variáveis de ambiente, validados na inicialização | Aceito |
 | [0025](0025-eventos-de-pedido-com-fila-de-espera-em-memoria.md) | Eventos de pedido com fila de espera em memória e envio em segundo plano | Aceito |
+| [0026](0026-codigo-com-nomes-de-dominio-em-portugues.md) | Código com nomes de domínio em português | Aceito |

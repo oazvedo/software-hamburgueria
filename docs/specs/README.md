@@ -21,6 +21,7 @@ Para criar: skill `spec`. Para implementar: skill `implement-task`. Templates em
 | 004 | [Preparar o Hamgueria para rodar num servidor na nuvem](004-deploy-aws-ec2/spec.md) | Concluída |
 | 005 | [Pedidos funcionam com a fila de mensagens fora do ar](005-fila-resiliente/spec.md) | Concluída |
 | 006 | [Telas limpas, com a identidade dev só onde ela ajuda](006-limpeza-ui/spec.md) | Concluída |
+| 007 | [Código falando a língua do restaurante](007-codigo-em-portugues/spec.md) | Em andamento |
 
 ## Candidatos a spec
 Dívidas e ideias encontradas na adoção do fluxo (2026-10-31). Cada item vira uma spec, entra numa spec existente ou é
