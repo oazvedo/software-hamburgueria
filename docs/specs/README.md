@@ -41,6 +41,7 @@ Para criar: skill `spec`. Para implementar: skill `implement-task`. Templates em
 | 024 | [Itens pequenos dos backlogs](024-menores/spec.md) | Concluída |
 | 025 | [Comanda esquecida aberta](025-comandas-esquecidas/spec.md) | Concluída |
 | 026 | [Teste instável](026-teste-instavel/spec.md) | Concluída |
+| 027 | [Código falando a língua do restaurante](027-codigo-em-portugues/spec.md) | Em andamento |
 
 ## Lote autônomo (2026-10-31, ADR 0026): concluído
 Ordem de execução, todas integradas na `dev` (PRs #7 a #15). Cada item vira uma spec com PR próprio para a `dev`. O que não couber vai para "Candidatos".
