@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using SoftwareHamgueria.Application.DTOs.Auth;
-using SoftwareHamgueria.Application.DTOs.Order;
+using SoftwareHamgueria.Application.DTOs.Pedido;
 using SoftwareHamgueria.Domain.Entities;
 using SoftwareHamgueria.FunctionalTests.Infrastructure;
 
@@ -12,7 +12,7 @@ public class AuthEndpointsTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "001/CA-09: sem login, a lista completa de pedidos da cozinha é negada")]
     public async Task GetAllOrders_WithoutToken_Returns401()
     {
-        var response = await factory.CreateApiClient().Http.GetAsync("/api/order");
+        var response = await factory.CreateApiClient().Http.GetAsync("/api/pedido");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -42,28 +42,28 @@ public class AuthEndpointsTests(HamgueriaApiFactory factory)
     public async Task Kitchen_FinishesOrder_CustomerSeesDone()
     {
         var customer = factory.CreateApiClient();
-        var order = await customer.CreateOrderAsync(ApiClient.UniqueCustomer());
+        var order = await customer.CriarPedidoAsync(ApiClient.ClienteUnico());
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
 
-        var all = await kitchen.Http.GetFromJsonAsync<List<OrderResponseDto>>("/api/order", kitchen.Json);
-        var response = await kitchen.SetStatusAsync(order.Id, OrderStatus.Done);
+        var all = await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/pedido", kitchen.Json);
+        var response = await kitchen.MudarStatusAsync(order.Id, StatusPedido.Pronto);
 
         Assert.Contains(all!, o => o.Id == order.Id);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(OrderStatus.Done, (await customer.GetOrderAsync(order.Id)).Status);
+        Assert.Equal(StatusPedido.Pronto, (await customer.ObterPedidoAsync(order.Id)).Status);
     }
 
     [Fact(DisplayName = "001/CA-11: cancelar um pedido muda o estado para cancelado e gera o evento")]
     public async Task Cancel_Order_CustomerSeesCancelled()
     {
         var api = factory.CreateApiClient();
-        var order = await api.CreateOrderAsync(ApiClient.UniqueCustomer());
+        var order = await api.CriarPedidoAsync(ApiClient.ClienteUnico());
 
-        var response = await api.CancelAsync(order.Id);
+        var response = await api.CancelarAsync(order.Id);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(OrderStatus.Cancelled, (await api.GetOrderAsync(order.Id)).Status);
+        Assert.Equal(StatusPedido.Cancelado, (await api.ObterPedidoAsync(order.Id)).Status);
         Assert.True(factory.Publisher.WasPublished("order.cancelled", order.Id.ToString()));
     }
 
@@ -71,11 +71,11 @@ public class AuthEndpointsTests(HamgueriaApiFactory factory)
     public async Task SetStatus_WithoutToken_Returns401()
     {
         var api = factory.CreateApiClient();
-        var order = await api.CreateOrderAsync(ApiClient.UniqueCustomer());
+        var order = await api.CriarPedidoAsync(ApiClient.ClienteUnico());
 
-        var response = await api.SetStatusAsync(order.Id, OrderStatus.Done);
+        var response = await api.MudarStatusAsync(order.Id, StatusPedido.Pronto);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal(OrderStatus.Created, (await api.GetOrderAsync(order.Id)).Status);
+        Assert.Equal(StatusPedido.Criado, (await api.ObterPedidoAsync(order.Id)).Status);
     }
 }

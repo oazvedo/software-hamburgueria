@@ -1,0 +1,5 @@
+export { usePratos, listarPratos } from '@/entities/prato/api/pratoApi'
+export { PratoCard } from '@/entities/prato/ui/PratoCard'
+export { CATEGORIA_META, CATEGORIA_ORDEM } from '@/entities/prato/model/categories'
+export type { CategoriaMeta } from '@/entities/prato/model/categories'
+export type { Prato, CategoriaPrato } from '@/entities/prato/model/types'

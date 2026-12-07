@@ -34,7 +34,7 @@ export function HomePage() {
         </NeonPanel>
 
         <Button asChild size="lg">
-          <Link to="/menu">
+          <Link to="/cardapio">
             Abrir cardápio
             <ArrowRight />
           </Link>

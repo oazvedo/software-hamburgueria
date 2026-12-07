@@ -1,25 +1,25 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, LayoutGrid, Lock, Plus, Receipt } from 'lucide-react'
 import { Header } from '@/widgets/header'
-import { OrderCard, isComandaClosed, isTerminal, orderTotal, useComanda } from '@/entities/order'
-import { useCloseComanda } from '@/features/close-comanda'
+import { PedidoCard, comandaEstaFechada, estaFinalizado, totalPedido, useComanda } from '@/entities/pedido'
+import { useFecharComanda } from '@/features/fechar-comanda'
 import { Button, Spinner } from '@/shared/ui/shadcn'
 import { formatCurrency } from '@/shared/lib/formatCurrency'
 import { cn } from '@/shared/lib/cn'
 
 export function ComandaPage() {
-  const params = useParams<{ tableId: string; customerName: string }>()
-  const customerName = params.customerName ? decodeURIComponent(params.customerName) : undefined
-  const { data: orders, isLoading, isFetching } = useComanda(params.tableId, customerName)
-  const close = useCloseComanda()
+  const params = useParams<{ mesaId: string; nomeCliente: string }>()
+  const nomeCliente = params.nomeCliente ? decodeURIComponent(params.nomeCliente) : undefined
+  const { data: pedidos, isLoading, isFetching } = useComanda(params.mesaId, nomeCliente)
+  const close = useFecharComanda()
 
-  const sorted = [...(orders ?? [])].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  const sorted = [...(pedidos ?? [])].sort(
+    (a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime(),
   )
-  const grandTotal = sorted.reduce((sum, o) => sum + orderTotal(o), 0)
-  const inProduction = sorted.filter((o) => !isTerminal(o.status)).length
-  const tableName = sorted[0]?.tableName
-  const closed = isComandaClosed(sorted)
+  const grandTotal = sorted.reduce((sum, o) => sum + totalPedido(o), 0)
+  const inProduction = sorted.filter((o) => !estaFinalizado(o.status)).length
+  const nomeMesa = sorted[0]?.nomeMesa
+  const closed = comandaEstaFechada(sorted)
 
   return (
     <div className="flex min-h-full flex-col">
@@ -33,7 +33,7 @@ export function ComandaPage() {
             </p>
             <div className="mt-1 flex items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                {customerName}
+                {nomeCliente}
               </h1>
               {closed && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -42,7 +42,7 @@ export function ComandaPage() {
                 </span>
               )}
             </div>
-            {tableName && <p className="mt-1 text-sm text-muted-foreground">{tableName}</p>}
+            {nomeMesa && <p className="mt-1 text-sm text-muted-foreground">{nomeMesa}</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
             {inProduction > 0 && (
@@ -52,20 +52,20 @@ export function ComandaPage() {
               </span>
             )}
             <div className="flex items-center gap-2">
-              {params.tableId && (
+              {params.mesaId && (
                 <Button asChild size="sm" variant="ghost">
-                  <Link to={`/mesa/${params.tableId}`}>
+                  <Link to={`/comandas/${params.mesaId}`}>
                     <LayoutGrid />
-                    Ver a mesa toda
+                    Todas as comandas da mesa
                   </Link>
                 </Button>
               )}
-              {!closed && sorted.length > 0 && params.tableId && customerName && (
+              {!closed && sorted.length > 0 && params.mesaId && nomeCliente && (
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={close.isPending}
-                  onClick={() => close.mutate({ tableId: params.tableId!, customerName })}
+                  onClick={() => close.mutate({ mesaId: params.mesaId!, nomeCliente })}
                 >
                   <Lock />
                   Fechar comanda
@@ -85,7 +85,7 @@ export function ComandaPage() {
           <div className="rounded-xl border border-dashed border-border p-10 text-center">
             <p className="text-sm text-muted-foreground">Nenhum pedido nesta comanda ainda.</p>
             <Button asChild className="mt-4">
-              <Link to="/menu">
+              <Link to="/cardapio">
                 <Plus />
                 Fazer o primeiro pedido
               </Link>
@@ -105,21 +105,21 @@ export function ComandaPage() {
             </div>
 
             <ul className="flex flex-col gap-4">
-              {sorted.map((order) => (
-                <li key={order.id}>
-                  <OrderCard order={order} />
+              {sorted.map((pedido) => (
+                <li key={pedido.id}>
+                  <PedidoCard pedido={pedido} />
                 </li>
               ))}
             </ul>
 
             <div className="mt-6 flex justify-center">
               {closed ? (
-                <p className="font-mono text-xs text-muted-foreground">
-                  // comanda fechada — abra uma nova pelo cardápio
+                <p className="text-sm text-muted-foreground">
+                  Comanda fechada. Para pedir de novo, abra uma nova pelo cardápio.
                 </p>
               ) : (
                 <Button asChild variant="outline">
-                  <Link to="/menu">
+                  <Link to="/cardapio">
                     <ArrowLeft />
                     Adicionar mais itens à comanda
                   </Link>
