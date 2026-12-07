@@ -9,21 +9,21 @@ function ActiveCard({ pedido }: { pedido: PedidoResposta }) {
     <div className="flex flex-col rounded-xl border border-border bg-card p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-foreground">{pedido.tableName}</p>
+          <p className="font-semibold text-foreground">{pedido.nomeMesa}</p>
           <p className="text-sm text-muted-foreground">
-            comanda <span className="text-foreground">{pedido.customerName}</span>
+            comanda <span className="text-foreground">{pedido.nomeCliente}</span>
           </p>
         </div>
-        <DataText className="text-xs text-muted-foreground">{rotuloEspera(pedido.createdAt)}</DataText>
+        <DataText className="text-xs text-muted-foreground">{rotuloEspera(pedido.criadoEm)}</DataText>
       </div>
 
       <ul className="my-4 flex flex-col gap-1.5 text-sm">
-        {pedido.items.map((item) => (
-          <li key={item.dishId}>
+        {pedido.itens.map((item) => (
+          <li key={item.pratoId}>
             <span className="text-foreground">
-              <DataText className="text-muted-foreground">{item.quantity}×</DataText> {item.dishName}
+              <DataText className="text-muted-foreground">{item.quantidade}×</DataText> {item.nomePrato}
             </span>
-            {item.notes && <ObservacaoItem notes={item.notes} className="font-medium text-brand" />}
+            {item.observacao && <ObservacaoItem notes={item.observacao} className="font-medium text-brand" />}
           </li>
         ))}
       </ul>
@@ -37,9 +37,9 @@ function FinishedRow({ pedido }: { pedido: PedidoResposta }) {
   return (
     <li className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card/60 px-4 py-2.5 text-sm">
       <div className="min-w-0">
-        <span className="text-foreground">{pedido.tableName}</span>
+        <span className="text-foreground">{pedido.nomeMesa}</span>
         <span className="mx-2 text-muted-foreground">·</span>
-        <span className="text-muted-foreground">{pedido.customerName}</span>
+        <span className="text-muted-foreground">{pedido.nomeCliente}</span>
       </div>
       <div className="flex items-center gap-3">
         <DataText className="text-xs text-muted-foreground">{formatCurrency(totalPedido(pedido))}</DataText>
@@ -53,10 +53,10 @@ function FinishedRow({ pedido }: { pedido: PedidoResposta }) {
 export function FilaCozinha({ pedidos }: { pedidos: PedidoResposta[] }) {
   const active = pedidos
     .filter((o) => !estaFinalizado(o.status))
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    .sort((a, b) => new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime())
   const finished = pedidos
     .filter((o) => estaFinalizado(o.status))
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+    .sort((a, b) => new Date(b.atualizadoEm).getTime() - new Date(a.atualizadoEm).getTime())
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">

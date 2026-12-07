@@ -10,14 +10,14 @@ import { formatCurrency } from '@/shared/lib/formatCurrency'
 const renderList = (route = '/comandas/t1') =>
   renderWithProviders(<ComandasMesaPage />, { route, path: '/comandas/:tableId' })
 
-beforeEach(() => usePedidoStore.setState({ tableId: null, customerName: '', items: [] }))
+beforeEach(() => usePedidoStore.setState({ mesaId: null, nomeCliente: '', itens: [] }))
 
 describe('comandas da mesa', () => {
   it('007/CA-02, CA-04: lista todas as comandas, abertas primeiro, com estado, pedidos e total', async () => {
-    await criarPedido({ tableId: 't1', customerName: 'Caio', items: [{ dishId: 'd4', quantity: 1 }] })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Caio', itens: [{ pratoId: 'd4', quantidade: 1 }] })
     await fecharComanda('t1', 'Caio')
-    await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
-    await criarPedido({ tableId: 't1', customerName: 'Bia', items: [{ dishId: 'd4', quantity: 2 }] })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 1 }] })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Bia', itens: [{ pratoId: 'd4', quantidade: 2 }] })
 
     renderList()
 
@@ -30,7 +30,7 @@ describe('comandas da mesa', () => {
     expect(screen.getByText('abertas', { exact: false }).textContent).toMatch(/3\s*comandas,\s*2\s*abertas/)
 
     // each row: orders, in production and total; and the table total (RN-02, RN-05)
-    const price = mockPratos.find((d) => d.id === 'd4')!.price
+    const price = mockPratos.find((d) => d.id === 'd4')!.preco
     expect(rows[0].textContent).toMatch(/1\s*pedido/)
     expect(rows[0].textContent).toMatch(/1\s*em produção/)
     expect(rows[0].textContent).toContain(formatCurrency(price * 2))
@@ -40,9 +40,9 @@ describe('comandas da mesa', () => {
   })
 
   it('007/CA-03: a comanda do cliente aparece marcada', async () => {
-    await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
-    await criarPedido({ tableId: 't1', customerName: 'Bia', items: [{ dishId: 'd4', quantity: 1 }] })
-    usePedidoStore.setState({ tableId: 't1', customerName: 'Ana' })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 1 }] })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Bia', itens: [{ pratoId: 'd4', quantidade: 1 }] })
+    usePedidoStore.setState({ mesaId: 't1', nomeCliente: 'Ana' })
 
     renderList()
 

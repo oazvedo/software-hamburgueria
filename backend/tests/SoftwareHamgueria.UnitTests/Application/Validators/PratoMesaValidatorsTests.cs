@@ -21,12 +21,12 @@ public class PratoMesaValidatorsTests
     }
 
     [Theory(DisplayName = "003/CA-07: prato com campo inválido é recusado indicando o campo")]
-    [InlineData("name-empty", "Name", "Informe o nome do prato.")]
-    [InlineData("name-201", "Name", "O nome do prato pode ter no máximo 200 caracteres.")]
-    [InlineData("description-1001", "Description", "A descrição do prato pode ter no máximo 1000 caracteres.")]
-    [InlineData("price-0", "Price", "O preço do prato precisa ser maior que zero.")]
-    [InlineData("price-negative", "Price", "O preço do prato precisa ser maior que zero.")]
-    [InlineData("category", "Category", "Escolha uma categoria do cardápio.")]
+    [InlineData("name-empty", "Nome", "Informe o nome do prato.")]
+    [InlineData("name-201", "Nome", "O nome do prato pode ter no máximo 200 caracteres.")]
+    [InlineData("description-1001", "Descricao", "A descrição do prato pode ter no máximo 1000 caracteres.")]
+    [InlineData("price-0", "Preco", "O preço do prato precisa ser maior que zero.")]
+    [InlineData("price-negative", "Preco", "O preço do prato precisa ser maior que zero.")]
+    [InlineData("category", "Categoria", "Escolha uma categoria do cardápio.")]
     public void Dish_InvalidField_IsRejected(string scenario, string field, string message)
     {
         var dto = scenario switch
@@ -47,7 +47,7 @@ public class PratoMesaValidatorsTests
     {
         var result = new AtualizarPratoDtoValidator().Validate(new AtualizarPratoDto("", "ok", 0, Categoria.Bebidas));
 
-        Assert.Equal(["Name", "Price"], result.Errors.Select(e => e.PropertyName).Order());
+        Assert.Equal(["Nome", "Preco"], result.Errors.Select(e => e.PropertyName).Order());
     }
 
     [Theory(DisplayName = "003/CA-08: mesa com nome vazio ou acima de 100 caracteres é recusada")]

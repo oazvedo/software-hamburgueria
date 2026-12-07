@@ -13,7 +13,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
 
     private async Task<PedidoRespostaDto> CreateOrderAs(ApiClient api, string author, string customer)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/order")
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/pedido")
         {
             Content = JsonContent.Create(await api.MontarPedidoAsync(customer), options: api.Json),
         };
@@ -39,7 +39,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
 
-        var entry = Assert.Single((await AuditAsync(admin, "Orders", order.Id)).Items);
+        var entry = Assert.Single((await AuditAsync(admin, "Pedidos", order.Id)).Items);
 
         Assert.Equal("INSERT", entry.Operation);
         Assert.Equal("João Ção", entry.Author);
@@ -47,7 +47,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
         Assert.False(string.IsNullOrEmpty(entry.RequestId));
         Assert.Null(entry.OldValues);
         Assert.Contains(order.NomeCliente, entry.NewValues);
-        var itemRows = (await admin.Http.GetFromJsonAsync<AuditPageDto>($"/api/audit?table=OrderItems&pageSize=200", admin.Json))!;
+        var itemRows = (await admin.Http.GetFromJsonAsync<AuditPageDto>($"/api/audit?table=ItensPedido&pageSize=200", admin.Json))!;
         Assert.Contains(itemRows.Items, i => i.Operation == "INSERT" && i.NewValues!.Contains(order.Id.ToString()));
     }
 
@@ -61,7 +61,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
 
         (await admin.MudarStatusAsync(order.Id, StatusPedido.Pronto)).EnsureSuccessStatusCode();
 
-        var update = (await AuditAsync(admin, "Orders", order.Id)).Items.First(e => e.Operation == "UPDATE");
+        var update = (await AuditAsync(admin, "Pedidos", order.Id)).Items.First(e => e.Operation == "UPDATE");
         Assert.Equal(ApiClient.AdminUsername, update.Author);
         Assert.Equal(["Status"], update.ChangedFields);
         Assert.Contains("\"Status\"", update.OldValues);
@@ -78,7 +78,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
 
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
-        var items = (await admin.Http.GetFromJsonAsync<AuditPageDto>("/api/audit?table=OrderItems&pageSize=200", admin.Json))!
+        var items = (await admin.Http.GetFromJsonAsync<AuditPageDto>("/api/audit?table=ItensPedido&pageSize=200", admin.Json))!
             .Items.Where(i => (i.OldValues ?? i.NewValues)!.Contains(order.Id.ToString())).ToList();
         Assert.Contains(items, i => i.Operation == "DELETE" && i.OldValues!.Contains(order.Itens[0].PratoId.ToString()));
         Assert.Contains(items, i => i.Operation == "INSERT" && i.NewValues!.Contains(other.Id.ToString()));
@@ -112,7 +112,7 @@ public class AuditTrailTests(HamgueriaApiFactory factory)
         await admin.LoginAsAdminAsync();
 
         // Other tests add dishes in parallel: look for a dish only the seed creates.
-        var page = (await admin.Http.GetFromJsonAsync<AuditPageDto>("/api/audit?table=Dishes&pageSize=200", admin.Json))!;
+        var page = (await admin.Http.GetFromJsonAsync<AuditPageDto>("/api/audit?table=Pratos&pageSize=200", admin.Json))!;
         var seeded = page.Items.Single(i => i.Operation == "INSERT" && i.NewValues!.Contains("\"Burger Monolito\""));
 
         Assert.Equal("sistema", seeded.Author);

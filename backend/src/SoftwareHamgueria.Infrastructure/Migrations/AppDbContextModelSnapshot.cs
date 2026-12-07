@@ -17,7 +17,7 @@ namespace SoftwareHamgueria.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -82,127 +82,82 @@ namespace SoftwareHamgueria.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.ComandaClosure", b =>
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.FechamentoComanda", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("ClosedAt")
+                    b.Property<DateTime>("FechadoEm")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CustomerName")
+                    b.Property<Guid>("MesaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NomeCliente")
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
-                    b.Property<Guid>("TableId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("TableId", "CustomerName")
+                    b.HasIndex("MesaId", "NomeCliente")
                         .IsUnique();
 
-                    b.ToTable("ComandaClosures");
+                    b.ToTable("FechamentosComanda");
                 });
 
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Dish", b =>
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.ItemPedido", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Category")
+                    b.Property<string>("Observacao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PratoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantidade")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                    b.HasIndex("PedidoId");
 
-                    b.Property<bool>("IsActive")
+                    b.HasIndex("PratoId");
+
+                    b.ToTable("ItensPedido");
+                });
+
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Mesa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Ativo")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("numeric(10,2)");
-
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime>("AtualizadoEm")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Dishes");
-                });
-
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Order", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("CustomerName")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
-
-                    b.Property<string>("OwnerTokenHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("TableId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TableId");
-
-                    b.ToTable("Orders");
-                });
-
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.OrderItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("DishId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Notes")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<Guid>("OrderId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DishId");
-
-                    b.HasIndex("OrderId");
-
-                    b.ToTable("OrderItems");
+                    b.ToTable("Mesas");
                 });
 
             modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.OutboxMessage", b =>
@@ -240,63 +195,108 @@ namespace SoftwareHamgueria.Infrastructure.Migrations
                     b.ToTable("OutboxMessages", (string)null);
                 });
 
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Table", b =>
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Pedido", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("AtualizadoEm")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsActive")
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HashTokenDono")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("MesaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NomeCliente")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MesaId");
+
+                    b.ToTable("Pedidos");
+                });
+
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Prato", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Ativo")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
-                    b.Property<string>("TableName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime>("AtualizadoEm")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Categoria")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("Preco")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tables");
+                    b.ToTable("Pratos");
                 });
 
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Order", b =>
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.ItemPedido", b =>
                 {
-                    b.HasOne("SoftwareHamgueria.Domain.Entities.Table", "Table")
-                        .WithMany()
-                        .HasForeignKey("TableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Table");
-                });
-
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.OrderItem", b =>
-                {
-                    b.HasOne("SoftwareHamgueria.Domain.Entities.Dish", "Dish")
-                        .WithMany()
-                        .HasForeignKey("DishId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SoftwareHamgueria.Domain.Entities.Order", null)
-                        .WithMany("Items")
-                        .HasForeignKey("OrderId")
+                    b.HasOne("SoftwareHamgueria.Domain.Entities.Pedido", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("PedidoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Dish");
+                    b.HasOne("SoftwareHamgueria.Domain.Entities.Prato", "Prato")
+                        .WithMany()
+                        .HasForeignKey("PratoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Prato");
                 });
 
-            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Order", b =>
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Pedido", b =>
                 {
-                    b.Navigation("Items");
+                    b.HasOne("SoftwareHamgueria.Domain.Entities.Mesa", "Mesa")
+                        .WithMany()
+                        .HasForeignKey("MesaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Mesa");
+                });
+
+            modelBuilder.Entity("SoftwareHamgueria.Domain.Entities.Pedido", b =>
+                {
+                    b.Navigation("Itens");
                 });
 #pragma warning restore 612, 618
         }

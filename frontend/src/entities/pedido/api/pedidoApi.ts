@@ -5,86 +5,86 @@ import { tokenDonoDe, salvarTokenDono } from '@/entities/pedido/model/tokensDono
 import type { CriarPedidoPayload, StatusPedido } from '@/entities/pedido/model/types'
 
 export interface ItemPedidoResposta {
-  dishId: string
-  dishName: string
-  price: number
-  quantity: number
-  notes: string
+  pratoId: string
+  nomePrato: string
+  preco: number
+  quantidade: number
+  observacao: string
 }
 
 export interface PedidoResposta {
   id: string
-  tableId: string
-  tableName: string
-  customerName: string
-  items: ItemPedidoResposta[]
+  mesaId: string
+  nomeMesa: string
+  nomeCliente: string
+  itens: ItemPedidoResposta[]
   status: StatusPedido
-  comandaClosed: boolean
-  createdAt: string
-  updatedAt: string
+  comandaFechada: boolean
+  criadoEm: string
+  atualizadoEm: string
   /** Only in the response that creates the order (ADR 0030). */
-  ownerToken?: string
+  tokenDono?: string
 }
 
 export async function criarPedido(payload: CriarPedidoPayload): Promise<PedidoResposta> {
-  const { data } = await httpClient.post<PedidoResposta>('/api/order', payload)
-  if (data.ownerToken) salvarTokenDono(data.id, data.ownerToken)
+  const { data } = await httpClient.post<PedidoResposta>('/api/pedido', payload)
+  if (data.tokenDono) salvarTokenDono(data.id, data.tokenDono)
   return data
 }
 
 export async function obterPedido(id: string): Promise<PedidoResposta> {
-  const { data } = await httpClient.get<PedidoResposta>(`/api/order/${id}`)
+  const { data } = await httpClient.get<PedidoResposta>(`/api/pedido/${id}`)
   return data
 }
 
-export async function obterComanda(tableId: string, customer: string): Promise<PedidoResposta[]> {
-  const { data } = await httpClient.get<PedidoResposta[]>('/api/order/comanda', {
-    params: { tableId, customer },
+export async function obterComanda(mesaId: string, cliente: string): Promise<PedidoResposta[]> {
+  const { data } = await httpClient.get<PedidoResposta[]>('/api/pedido/comanda', {
+    params: { mesaId, cliente },
   })
   return data
 }
 
-export async function listarPedidosDaMesa(tableId: string): Promise<PedidoResposta[]> {
-  const { data } = await httpClient.get<PedidoResposta[]>(`/api/order/table/${tableId}`)
+export async function listarPedidosDaMesa(mesaId: string): Promise<PedidoResposta[]> {
+  const { data } = await httpClient.get<PedidoResposta[]>(`/api/pedido/mesa/${mesaId}`)
   return data
 }
 
 // --- Kitchen / admin (require the JWT attached by httpClient) ---
 
 export async function listarTodosPedidos(): Promise<PedidoResposta[]> {
-  const { data } = await httpClient.get<PedidoResposta[]>('/api/order')
+  const { data } = await httpClient.get<PedidoResposta[]>('/api/pedido')
   return data
 }
 
 export async function atualizarStatusPedido(id: string, status: StatusPedido): Promise<void> {
-  await httpClient.patch(`/api/order/${id}/status`, JSON.stringify(status), {
+  await httpClient.patch(`/api/pedido/${id}/status`, JSON.stringify(status), {
     headers: { 'Content-Type': 'application/json' },
   })
 }
 
 /** Replaces the items of an order this device created (spec 015); the API checks the owner token (ADR 0030). */
-export async function atualizarPedido(id: string, items: Array<{ dishId: string; quantity: number; notes?: string }>): Promise<PedidoResposta> {
+export async function atualizarPedido(id: string, itens: Array<{ pratoId: string; quantidade: number; observacao?: string }>): Promise<PedidoResposta> {
   const token = tokenDonoDe(id)
-  const { data } = await httpClient.put<PedidoResposta>(`/api/order/${id}`, { items }, token ? { headers: { 'X-Order-Token': token } } : undefined)
+  const { data } = await httpClient.put<PedidoResposta>(`/api/pedido/${id}`, { itens }, token ? { headers: { 'X-Token-Pedido': token } } : undefined)
   return data
 }
 
 /** The kitchen's token goes by the client; a customer also sends the order's owner token (spec 012). */
 export async function cancelarPedido(id: string): Promise<void> {
   const token = tokenDonoDe(id)
-  await httpClient.patch(`/api/order/${id}/cancel`, undefined, token ? { headers: { 'X-Order-Token': token } } : undefined)
+  await httpClient.patch(`/api/pedido/${id}/cancelar`, undefined, token ? { headers: { 'X-Token-Pedido': token } } : undefined)
 }
 
-export async function fecharComanda(tableId: string, customerName: string): Promise<void> {
-  await httpClient.post('/api/order/comanda/close', { tableId, customerName })
+export async function fecharComanda(mesaId: string, nomeCliente: string): Promise<void> {
+  await httpClient.post('/api/pedido/comanda/fechar', { mesaId, nomeCliente })
 }
 
 /** A comanda is closed when it has orders and all of them are on the closed side. */
 export function comandaEstaFechada(pedidos: PedidoResposta[]): boolean {
-  return pedidos.length > 0 && pedidos.every((o) => o.comandaClosed)
+  return pedidos.length > 0 && pedidos.every((o) => o.comandaFechada)
 }
 
-const TERMINAL: StatusPedido[] = ['Done', 'Cancelled']
+const TERMINAL: StatusPedido[] = ['Pronto', 'Cancelado']
 
 function isTerminalStatus(status: StatusPedido | undefined): boolean {
   return Boolean(status && TERMINAL.includes(status))
@@ -131,7 +131,7 @@ export function useComandasMesa(tableId: string | undefined, enabled: boolean) {
     queryKey: queryKeys.comandasMesa(tableId ?? ''),
     queryFn: async () => {
       const pedidos = await listarPedidosDaMesa(tableId as string)
-      const openNames = new Set(pedidos.filter((o) => !o.comandaClosed).map((o) => o.customerName))
+      const openNames = new Set(pedidos.filter((o) => !o.comandaFechada).map((o) => o.nomeCliente))
       return [...openNames].sort((a, b) => a.localeCompare(b))
     },
     enabled: Boolean(tableId) && enabled,
@@ -140,18 +140,18 @@ export function useComandasMesa(tableId: string | undefined, enabled: boolean) {
 }
 
 export interface ComandaEsquecida {
-  tableId: string
-  tableName: string
-  customerName: string
-  lastOrderAt: string
-  orders: number
+  mesaId: string
+  nomeMesa: string
+  nomeCliente: string
+  ultimoPedidoEm: string
+  pedidos: number
 }
 
-/** Open comandas with no new order for `hours` (kitchen only, spec 025). Polled with the board. */
-export function useComandasEsquecidas(hours = 6) {
+/** Open comandas with no new order for `horas` (kitchen only, spec 025). Polled with the board. */
+export function useComandasEsquecidas(horas = 6) {
   return useQuery({
-    queryKey: [...queryKeys.comandasEsquecidas, hours],
-    queryFn: async () => (await httpClient.get<ComandaEsquecida[]>('/api/order/comandas/idle', { params: { hours } })).data,
+    queryKey: [...queryKeys.comandasEsquecidas, horas],
+    queryFn: async () => (await httpClient.get<ComandaEsquecida[]>('/api/pedido/comandas/esquecidas', { params: { horas } })).data,
     refetchInterval: 60_000,
   })
 }

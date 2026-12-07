@@ -15,7 +15,7 @@ public class KitchenListTests(HamgueriaApiFactory factory)
         await using var db = new NpgsqlConnection(factory.ConnectionString);
         await db.OpenAsync();
         await using var insert = new NpgsqlCommand("""
-            INSERT INTO "Orders" ("Id", "TableId", "CustomerName", "Status", "CreatedAt", "UpdatedAt")
+            INSERT INTO "Pedidos" ("Id", "MesaId", "NomeCliente", "Status", "CriadoEm", "AtualizadoEm")
             VALUES (@id, @table, @customer, @status, now() - @age, now() - @age)
             """, db);
         insert.Parameters.AddWithValue("id", id);
@@ -37,7 +37,7 @@ public class KitchenListTests(HamgueriaApiFactory factory)
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
 
-        var ids = (await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/order", kitchen.Json))!.Select(o => o.Id).ToList();
+        var ids = (await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/pedido", kitchen.Json))!.Select(o => o.Id).ToList();
 
         Assert.Contains(oldActive, ids);
         Assert.Contains(recentDone, ids);
@@ -57,7 +57,7 @@ public class KitchenListTests(HamgueriaApiFactory factory)
             await db.OpenAsync();
             // i minutes ago: i = 1 is the newest, i = 520 the oldest.
             await using var insert = new NpgsqlCommand("""
-                INSERT INTO "Orders" ("Id", "TableId", "CustomerName", "Status", "CreatedAt", "UpdatedAt")
+                INSERT INTO "Pedidos" ("Id", "MesaId", "NomeCliente", "Status", "CriadoEm", "AtualizadoEm")
                 SELECT gen_random_uuid(), @table, 'Lote ' || i, @status, now() - make_interval(mins => i), now() - make_interval(mins => i)
                 FROM generate_series(1, 520) AS i
                 """, db);
@@ -67,7 +67,7 @@ public class KitchenListTests(HamgueriaApiFactory factory)
         }
         await kitchen.LoginAsAdminAsync();
 
-        var names = (await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/order", kitchen.Json))!.Select(o => o.NomeCliente).ToList();
+        var names = (await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/pedido", kitchen.Json))!.Select(o => o.NomeCliente).ToList();
 
         Assert.Equal(SoftwareHamgueria.Application.Services.PedidoService.KitchenMaxOrders, names.Count);
         Assert.Equal("Lote 1", names[0]);

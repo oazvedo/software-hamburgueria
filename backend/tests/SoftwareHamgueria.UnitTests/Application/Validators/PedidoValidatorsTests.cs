@@ -30,7 +30,7 @@ public class PedidoValidatorsTests
     {
         var result = Validate(new CriarPedidoDto(Mesa, "Ana", []));
 
-        Assert.Equal("O pedido precisa de pelo menos um item.", Errors(result)["Items"]);
+        Assert.Equal("O pedido precisa de pelo menos um item.", Errors(result)["Itens"]);
     }
 
     [Fact(DisplayName = "003/CA-02: pedido sem a lista de itens é recusado")]
@@ -38,7 +38,7 @@ public class PedidoValidatorsTests
     {
         var result = Validate(new CriarPedidoDto(Mesa, "Ana", null!));
 
-        Assert.Contains("Items", Errors(result).Keys);
+        Assert.Contains("Itens", Errors(result).Keys);
     }
 
     [Theory(DisplayName = "003/CA-03: quantidade fora de 1 a 20 é recusada indicando o item")]
@@ -49,7 +49,7 @@ public class PedidoValidatorsTests
     {
         var result = Validate(Pedido("Ana", new ItemPedidoDto(Guid.NewGuid(), 1), new ItemPedidoDto(Prato, quantidade)));
 
-        Assert.Equal("A quantidade do item 2 vai de 1 a 20.", Errors(result)["Items[1].Quantity"]);
+        Assert.Equal("A quantidade do item 2 vai de 1 a 20.", Errors(result)["Itens[1].Quantidade"]);
     }
 
     [Fact(DisplayName = "003/CA-03: o mesmo prato repetido não passa de 20 somando as repetições")]
@@ -57,7 +57,7 @@ public class PedidoValidatorsTests
     {
         var result = Validate(Pedido("Ana", new ItemPedidoDto(Prato, 15), new ItemPedidoDto(Prato, 6)));
 
-        Assert.Equal(["Items[1].Quantity"], Errors(result).Keys);
+        Assert.Equal(["Itens[1].Quantidade"], Errors(result).Keys);
     }
 
     [Fact(DisplayName = "003/CA-03: alterar o pedido segue as mesmas regras de item")]
@@ -65,7 +65,7 @@ public class PedidoValidatorsTests
     {
         var result = new AtualizarPedidoDtoValidator().Validate(new AtualizarPedidoDto([new ItemPedidoDto(Prato, 0)]));
 
-        Assert.Equal("A quantidade do item 1 vai de 1 a 20.", Errors(result)["Items[0].Quantity"]);
+        Assert.Equal("A quantidade do item 1 vai de 1 a 20.", Errors(result)["Itens[0].Quantidade"]);
     }
 
     [Fact(DisplayName = "003/CA-03: alterar o pedido sem itens é recusado")]
@@ -73,7 +73,7 @@ public class PedidoValidatorsTests
     {
         var result = new AtualizarPedidoDtoValidator().Validate(new AtualizarPedidoDto([]));
 
-        Assert.Contains("Items", Errors(result).Keys);
+        Assert.Contains("Itens", Errors(result).Keys);
     }
 
     [Fact(DisplayName = "003/CA-04: observação com 201 caracteres é recusada com o limite")]
@@ -81,7 +81,7 @@ public class PedidoValidatorsTests
     {
         var result = Validate(Pedido("Ana", new ItemPedidoDto(Prato, 1, new string('x', 201))));
 
-        Assert.Equal("A observação do item 1 pode ter no máximo 200 caracteres.", Errors(result)["Items[0].Notes"]);
+        Assert.Equal("A observação do item 1 pode ter no máximo 200 caracteres.", Errors(result)["Itens[0].Observacao"]);
     }
 
     [Theory(DisplayName = "003/CA-05: nome de comanda vazio, só com espaços ou longo demais é recusado")]
@@ -95,7 +95,7 @@ public class PedidoValidatorsTests
 
         var result = Validate(Pedido(nome!));
 
-        Assert.Equal(message, Errors(result)["CustomerName"]);
+        Assert.Equal(message, Errors(result)["NomeCliente"]);
     }
 
     [Fact(DisplayName = "003/CA-05: nome de comanda com 60 caracteres, mesmo com espaços nas pontas, é aceito")]
@@ -111,8 +111,8 @@ public class PedidoValidatorsTests
     {
         var nome = cliente == "61" ? new string('a', 61) : cliente;
 
-        Assert.Contains("CustomerName", Errors(new FecharComandaDtoValidator().Validate(new FecharComandaDto(Mesa, nome))).Keys);
-        Assert.Contains("Customer", Errors(new ConsultaComandaValidator().Validate(new ConsultaComanda(Mesa, nome))).Keys);
+        Assert.Contains("NomeCliente", Errors(new FecharComandaDtoValidator().Validate(new FecharComandaDto(Mesa, nome))).Keys);
+        Assert.Contains("Cliente", Errors(new ConsultaComandaValidator().Validate(new ConsultaComanda(Mesa, nome))).Keys);
     }
 
     [Fact(DisplayName = "003/CA-05: fechar comanda com nome válido é aceito")]
@@ -126,7 +126,7 @@ public class PedidoValidatorsTests
     {
         var result = Validate(Pedido("", new ItemPedidoDto(Prato, 0)));
 
-        Assert.Equal(["CustomerName", "Items[0].Quantity"], Errors(result).Keys.Order());
+        Assert.Equal(["Itens[0].Quantidade", "NomeCliente"], Errors(result).Keys.Order());
     }
 
     [Fact(DisplayName = "003/RN-01: pedido sem mesa é recusado")]
@@ -134,6 +134,6 @@ public class PedidoValidatorsTests
     {
         var result = Validate(new CriarPedidoDto(Guid.Empty, "Ana", [new ItemPedidoDto(Prato, 1)]));
 
-        Assert.Equal("Escolha uma mesa.", Errors(result)["TableId"]);
+        Assert.Equal("Escolha uma mesa.", Errors(result)["MesaId"]);
     }
 }

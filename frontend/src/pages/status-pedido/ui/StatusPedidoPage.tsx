@@ -45,8 +45,8 @@ export function StatusPedidoPage() {
                   Acompanhando seu pedido
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  comanda <span className="text-foreground">{pedido.customerName}</span> ·{' '}
-                  {pedido.tableName}
+                  comanda <span className="text-foreground">{pedido.nomeCliente}</span> ·{' '}
+                  {pedido.nomeMesa}
                 </p>
               </div>
               <StatusBadge status={pedido.status} />
@@ -70,15 +70,15 @@ export function StatusPedidoPage() {
               {/* EXCEÇÃO ao ruido-scan/code-crumb: rótulo de seção em forma de comentário, identidade dev do produto (spec 006, RN-02) */}
               <h2 className="mb-3 font-mono text-sm text-muted-foreground">// itens</h2>
               <ul className="flex flex-col divide-y divide-border">
-                {pedido.items.map((item) => (
-                  <li key={item.dishId} className="flex items-start justify-between gap-3 py-2 text-sm">
+                {pedido.itens.map((item) => (
+                  <li key={item.pratoId} className="flex items-start justify-between gap-3 py-2 text-sm">
                     <span className="text-foreground">
-                      <span className="font-mono text-muted-foreground">{item.quantity}×</span>{' '}
-                      {item.dishName}
-                      {item.notes && <ObservacaoItem notes={item.notes} className="text-muted-foreground" />}
+                      <span className="font-mono text-muted-foreground">{item.quantidade}×</span>{' '}
+                      {item.nomePrato}
+                      {item.observacao && <ObservacaoItem notes={item.observacao} className="text-muted-foreground" />}
                     </span>
                     <span className="font-mono text-muted-foreground">
-                      {formatCurrency(item.price * item.quantity)}
+                      {formatCurrency(item.preco * item.quantidade)}
                     </span>
                   </li>
                 ))}
@@ -86,12 +86,12 @@ export function StatusPedidoPage() {
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                 <span className="text-sm text-muted-foreground">total</span>
                 <span className="font-mono font-semibold text-foreground">
-                  {formatCurrency(pedido.items.reduce((s, it) => s + it.price * it.quantity, 0))}
+                  {formatCurrency(pedido.itens.reduce((s, it) => s + it.preco * it.quantidade, 0))}
                 </span>
               </div>
             </section>
 
-            {pedido.status === 'Done' && (
+            {pedido.status === 'Pronto' && (
               <div className="flex items-center gap-2 rounded-lg border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-foreground">
                 <Rocket aria-hidden="true" className="size-4 text-brand" />
                 Pedido servido. Deploy em produção concluído, bom apetite!
@@ -102,7 +102,7 @@ export function StatusPedidoPage() {
 
             <div className="flex flex-wrap justify-center gap-3">
               <Button asChild variant="secondary">
-                <Link to={`/comanda/${pedido.tableId}/${encodeURIComponent(pedido.customerName)}`}>
+                <Link to={`/comanda/${pedido.mesaId}/${encodeURIComponent(pedido.nomeCliente)}`}>
                   <Users />
                   Ver comanda completa
                 </Link>

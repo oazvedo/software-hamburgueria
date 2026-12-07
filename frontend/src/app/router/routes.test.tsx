@@ -56,7 +56,7 @@ function abrir(url: string) {
 
 describe('rotas de tela em português (spec 027)', () => {
   it('027/CA-05: link antigo de acompanhamento abre o mesmo pedido no endereço novo', async () => {
-    const pedido = await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
+    const pedido = await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 1 }] })
 
     abrir(`/order/${pedido.id}`)
 

@@ -9,7 +9,7 @@ import { renderWithProviders, server } from '@/shared/test'
 
 const EMOJI = /\p{Extended_Pictographic}/u
 
-beforeEach(() => usePedidoStore.setState({ tableId: 't1', customerName: '', items: [] }))
+beforeEach(() => usePedidoStore.setState({ mesaId: 't1', nomeCliente: '', itens: [] }))
 
 describe('cardápio', () => {
   it('008/CA-01: nenhum emoji na tela; categorias com ícone da biblioteca, fora do leitor de tela', async () => {
@@ -36,39 +36,39 @@ describe('cardápio', () => {
   })
 
   it('008/CA-03: prato inativo não aparece, e categoria sem prato ativo some', async () => {
-    const pratos = mockPratos.map((d) => (d.category === 'Dessert' || d.id === 'd1' ? { ...d, isActive: false } : d))
-    server.use(http.get('/api/dish', () => HttpResponse.json(pratos)))
+    const pratos = mockPratos.map((d) => (d.categoria === 'Sobremesas' || d.id === 'd1' ? { ...d, ativo: false } : d))
+    server.use(http.get('/api/prato', () => HttpResponse.json(pratos)))
 
     renderWithProviders(<CatalogoCardapio />)
 
     await screen.findByRole('navigation', { name: 'Categorias do cardápio' })
-    expect(screen.queryByText(mockPratos[0].name)).toBeNull()
-    expect(screen.getByText(mockPratos[1].name)).toBeTruthy()
+    expect(screen.queryByText(mockPratos[0].nome)).toBeNull()
+    expect(screen.getByText(mockPratos[1].nome)).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Deploy/ })).toBeNull()
   })
 
   it('008/CA-04: depois de adicionar, o card vira um seletor de quantidade com o nome do prato', async () => {
     renderWithProviders(<CatalogoCardapio />)
     const prato = mockPratos[1]
-    const card = (await screen.findByText(prato.name)).closest('article')!
+    const card = (await screen.findByText(prato.nome)).closest('article')!
 
     await userEvent.click(within(card).getByRole('button', { name: 'Adicionar' }))
-    await userEvent.click(within(card).getByRole('button', { name: `Mais um ${prato.name}` }))
+    await userEvent.click(within(card).getByRole('button', { name: `Mais um ${prato.nome}` }))
 
-    expect(usePedidoStore.getState().items.find((i) => i.dishId === prato.id)?.quantity).toBe(2)
-    await userEvent.click(within(card).getByRole('button', { name: `Tirar um ${prato.name}` }))
-    await userEvent.click(within(card).getByRole('button', { name: `Tirar um ${prato.name}` }))
-    expect(usePedidoStore.getState().items).toHaveLength(0)
+    expect(usePedidoStore.getState().itens.find((i) => i.pratoId === prato.id)?.quantidade).toBe(2)
+    await userEvent.click(within(card).getByRole('button', { name: `Tirar um ${prato.nome}` }))
+    await userEvent.click(within(card).getByRole('button', { name: `Tirar um ${prato.nome}` }))
+    expect(usePedidoStore.getState().itens).toHaveLength(0)
     expect(within(card).getByRole('button', { name: 'Adicionar' })).toBeTruthy()
   })
 
   it('008/CA-05 (falha): cardápio fora do ar mostra o motivo em português, sem expor a rota', async () => {
-    server.use(http.get('/api/dish', () => HttpResponse.json({}, { status: 500 })))
+    server.use(http.get('/api/prato', () => HttpResponse.json({}, { status: 500 })))
 
     renderWithProviders(<CatalogoCardapio />)
 
     expect(await screen.findByText('Não foi possível carregar o cardápio')).toBeTruthy()
-    expect(document.body.textContent).not.toContain('/api/dish')
+    expect(document.body.textContent).not.toContain('/api/prato')
   })
 
   describe('008/RN-02: a barra marca a seção na tela', () => {

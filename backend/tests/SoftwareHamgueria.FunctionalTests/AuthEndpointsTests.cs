@@ -12,7 +12,7 @@ public class AuthEndpointsTests(HamgueriaApiFactory factory)
     [Fact(DisplayName = "001/CA-09: sem login, a lista completa de pedidos da cozinha é negada")]
     public async Task GetAllOrders_WithoutToken_Returns401()
     {
-        var response = await factory.CreateApiClient().Http.GetAsync("/api/order");
+        var response = await factory.CreateApiClient().Http.GetAsync("/api/pedido");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -46,7 +46,7 @@ public class AuthEndpointsTests(HamgueriaApiFactory factory)
         var kitchen = factory.CreateApiClient();
         await kitchen.LoginAsAdminAsync();
 
-        var all = await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/order", kitchen.Json);
+        var all = await kitchen.Http.GetFromJsonAsync<List<PedidoRespostaDto>>("/api/pedido", kitchen.Json);
         var response = await kitchen.MudarStatusAsync(order.Id, StatusPedido.Pronto);
 
         Assert.Contains(all!, o => o.Id == order.Id);

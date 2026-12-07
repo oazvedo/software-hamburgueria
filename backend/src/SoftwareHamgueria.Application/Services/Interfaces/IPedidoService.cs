@@ -12,7 +12,7 @@ public interface IPedidoService
     Task<IEnumerable<PedidoRespostaDto>> ListarAsync();
     Task<IEnumerable<PedidoRespostaDto>> ObterComandaAsync(Guid mesaId, string nomeCliente);
     Task<IEnumerable<PedidoRespostaDto>> ListarPedidosDaMesaAsync(Guid mesaId);
-    Task<IReadOnlyList<ComandaEsquecidaDto>> ListarComandasEsquecidasAsync(int hours);
+    Task<IReadOnlyList<ComandaEsquecidaDto>> ListarComandasEsquecidasAsync(int horas);
     Task CancelarAsync(Guid id, AtorPedido actor);
     Task AtualizarStatusAsync(Guid id, StatusPedido status);
     Task FecharComandaAsync(FecharComandaDto dto);

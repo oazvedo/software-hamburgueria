@@ -22,13 +22,13 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
         var admin = await AdminAsync();
         var before = (await admin.ListarPratosAsync()).Count;
 
-        var response = await admin.Http.PostAsJsonAsync("/api/dish",
+        var response = await admin.Http.PostAsJsonAsync("/api/prato",
             new CriarPratoDto(" ", new string('d', 1001), -1, Categoria.Bebidas), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await admin.ReadProblemAsync(response);
         Assert.Equal(ProblemBody.Validation, problem.Type);
-        Assert.Equal(["description", "name", "price"], problem.Errors!.Keys.Order());
+        Assert.Equal(["descricao", "nome", "preco"], problem.Errors!.Keys.Order());
         Assert.Equal(before, (await admin.ListarPratosAsync()).Count);
     }
 
@@ -38,11 +38,11 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
         var admin = await AdminAsync();
         var prato = (await admin.ListarPratosAsync())[0];
 
-        var response = await admin.Http.PutAsJsonAsync($"/api/dish/{prato.Id}",
+        var response = await admin.Http.PutAsJsonAsync($"/api/prato/{prato.Id}",
             new AtualizarPratoDto(new string('a', 201), prato.Descricao, 0, prato.Categoria), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["name", "price"], (await admin.ReadProblemAsync(response)).Errors!.Keys.Order());
+        Assert.Equal(["nome", "preco"], (await admin.ReadProblemAsync(response)).Errors!.Keys.Order());
         Assert.Equal(prato.Nome, (await admin.ListarPratosAsync()).Single(d => d.Id == prato.Id).Nome);
     }
 
@@ -51,11 +51,11 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
     {
         var admin = await AdminAsync();
 
-        var response = await admin.Http.PostAsJsonAsync("/api/dish",
-            new { name = "Burger", description = "x", price = 10, category = 99 }, admin.Json);
+        var response = await admin.Http.PostAsJsonAsync("/api/prato",
+            new { nome = "Burger", descricao = "x", preco = 10, categoria = 99 }, admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("category", (await admin.ReadProblemAsync(response)).Errors!.Keys);
+        Assert.Contains("categoria", (await admin.ReadProblemAsync(response)).Errors!.Keys);
     }
 
     [Fact(DisplayName = "003/CA-07: prato válido é criado com o nome aparado")]
@@ -64,7 +64,7 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
         var admin = await AdminAsync();
         var nome = $"Prato {Guid.NewGuid():N}";
 
-        var response = await admin.Http.PostAsJsonAsync("/api/dish",
+        var response = await admin.Http.PostAsJsonAsync("/api/prato",
             new CriarPratoDto($"  {nome}  ", "x", 10, Categoria.Entradas), admin.Json);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -76,7 +76,7 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
     {
         var api = factory.CreateApiClient();
 
-        var response = await api.Http.PostAsJsonAsync("/api/dish", new CriarPratoDto("x", "x", 1, Categoria.Bebidas), api.Json);
+        var response = await api.Http.PostAsJsonAsync("/api/prato", new CriarPratoDto("x", "x", 1, Categoria.Bebidas), api.Json);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(ProblemBody.Unauthorized, (await api.ReadProblemAsync(response)).Type);
@@ -90,10 +90,10 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
         var admin = await AdminAsync();
         var before = (await admin.ListarMesasAsync()).Count;
 
-        var response = await admin.Http.PostAsJsonAsync("/api/table", new CriarMesaDto(new string('m', length)), admin.Json);
+        var response = await admin.Http.PostAsJsonAsync("/api/mesa", new CriarMesaDto(new string('m', length)), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["tableName"], (await admin.ReadProblemAsync(response)).Errors!.Keys);
+        Assert.Equal(["nome"], (await admin.ReadProblemAsync(response)).Errors!.Keys);
         Assert.Equal(before, (await admin.ListarMesasAsync()).Count);
     }
 
@@ -103,7 +103,7 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
         var admin = await AdminAsync();
         var mesa = (await admin.ListarMesasAsync())[0];
 
-        var response = await admin.Http.PutAsJsonAsync($"/api/table/{mesa.Id}", new AtualizarMesaDto(""), admin.Json);
+        var response = await admin.Http.PutAsJsonAsync($"/api/mesa/{mesa.Id}", new AtualizarMesaDto(""), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(mesa.Nome, (await admin.ListarMesasAsync()).Single(t => t.Id == mesa.Id).Nome);
@@ -114,7 +114,7 @@ public class PratoMesaEndpointsTests(HamgueriaApiFactory factory)
     {
         var admin = await AdminAsync();
 
-        var response = await admin.Http.PutAsJsonAsync($"/api/table/{Guid.NewGuid()}", new AtualizarMesaDto("Mesa X"), admin.Json);
+        var response = await admin.Http.PutAsJsonAsync($"/api/mesa/{Guid.NewGuid()}", new AtualizarMesaDto("Mesa X"), admin.Json);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("Mesa não encontrada.", (await admin.ReadProblemAsync(response)).Detail);

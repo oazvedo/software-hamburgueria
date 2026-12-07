@@ -19,7 +19,7 @@ export function PedidoCard({ pedido }: { pedido: PedidoResposta }) {
         <div className="font-mono text-xs text-muted-foreground">
           order/<span className="text-foreground">{pedido.id.slice(0, 8)}</span>
           <span className="mx-2">·</span>
-          {formatTime(pedido.createdAt)}
+          {formatTime(pedido.criadoEm)}
         </div>
         <StatusBadge status={pedido.status} />
       </div>
@@ -29,14 +29,14 @@ export function PedidoCard({ pedido }: { pedido: PedidoResposta }) {
       </div>
 
       <ul className="flex flex-col gap-1 text-sm">
-        {pedido.items.map((item) => (
-          <li key={item.dishId} className="flex items-start justify-between gap-3">
+        {pedido.itens.map((item) => (
+          <li key={item.pratoId} className="flex items-start justify-between gap-3">
             <span className="text-foreground">
-              <span className="font-mono text-muted-foreground">{item.quantity}×</span> {item.dishName}
-              {item.notes && <ObservacaoItem notes={item.notes} className="text-muted-foreground" />}
+              <span className="font-mono text-muted-foreground">{item.quantidade}×</span> {item.nomePrato}
+              {item.observacao && <ObservacaoItem notes={item.observacao} className="text-muted-foreground" />}
             </span>
             <span className="font-mono text-muted-foreground">
-              {formatCurrency(item.price * item.quantity)}
+              {formatCurrency(item.preco * item.quantidade)}
             </span>
           </li>
         ))}

@@ -40,12 +40,12 @@ public class ObservabilityTests(HamgueriaApiFactory factory)
         };
         ActivitySource.AddActivityListener(listener);
 
-        var response = await factory.CreateApiClient().Http.GetAsync("/api/dish");
+        var response = await factory.CreateApiClient().Http.GetAsync("/api/prato");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         // The server span stops after the response reaches the client: wait for it instead of racing.
         // Other tests run in parallel and feed the same listener: wait for this route's own server span.
-        bool IsOurs(Activity a) => a.Kind == ActivityKind.Server && a.GetTagItem("http.route") is "api/Dish";
+        bool IsOurs(Activity a) => a.Kind == ActivityKind.Server && a.GetTagItem("http.route") is "api/Prato";
         await BrokerApiFactory.Eventually(() => Task.FromResult(spans.Any(IsOurs)),
             TimeSpan.FromSeconds(5), "o span do servidor devia terminar");
         var seen = string.Join(" | ", spans.Select(a => $"{a.Source.Name}/{a.Kind}/{a.DisplayName}/{a.GetTagItem("http.route")}"));

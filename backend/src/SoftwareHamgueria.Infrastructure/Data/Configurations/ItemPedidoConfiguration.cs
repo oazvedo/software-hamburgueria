@@ -16,12 +16,5 @@ public class ItemPedidoConfiguration : IEntityTypeConfiguration<ItemPedido>
         builder.Property(i => i.Quantidade).IsRequired();
         builder.Property(i => i.Observacao).HasMaxLength(Limits.ObservacaoItem);
         builder.HasOne(i => i.Prato).WithMany().HasForeignKey(i => i.PratoId).OnDelete(DeleteBehavior.Restrict);
-
-        // Nomes antigos na base até a migration de renomeação (spec 027, T08).
-        builder.ToTable("OrderItems");
-        builder.Property(i => i.PedidoId).HasColumnName("OrderId");
-        builder.Property(i => i.PratoId).HasColumnName("DishId");
-        builder.Property(i => i.Quantidade).HasColumnName("Quantity");
-        builder.Property(i => i.Observacao).HasColumnName("Notes");
     }
 }

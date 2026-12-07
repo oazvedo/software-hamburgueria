@@ -58,8 +58,8 @@ export function CatalogoCardapio() {
   const grouped = useMemo(() => {
     const map = new Map<CategoriaPrato, Prato[]>()
     pratos
-      ?.filter((d) => d.isActive)
-      .forEach((d) => map.set(d.category, [...(map.get(d.category) ?? []), d]))
+      ?.filter((d) => d.ativo)
+      .forEach((d) => map.set(d.categoria, [...(map.get(d.categoria) ?? []), d]))
     return map
   }, [pratos])
   const categories = CATEGORIA_ORDEM.filter((c) => (grouped.get(c)?.length ?? 0) > 0)

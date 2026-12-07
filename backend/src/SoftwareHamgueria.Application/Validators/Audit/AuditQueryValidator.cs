@@ -5,8 +5,21 @@ namespace SoftwareHamgueria.Application.Validators.Audit;
 
 public class AuditQueryValidator : AbstractValidator<AuditQuery>
 {
-    /// <summary>The tables with the audit trigger (migration AddAuditTrail).</summary>
-    public static readonly string[] AuditedTables = ["Orders", "OrderItems", "Dishes", "Tables", "ComandaClosures"];
+    /// <summary>The tables with the audit trigger (migrations AddAuditTrail and RenomearParaPortugues).</summary>
+    public static readonly string[] AuditedTables = ["Pedidos", "ItensPedido", "Pratos", "Mesas", "FechamentosComanda"];
+
+    /// <summary>
+    /// Names the tables had before spec 027. History written before the rename keeps them, so filtering by a table
+    /// also brings its rows under the old name (027/CA-11).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> PreviousTableNames = new Dictionary<string, string>
+    {
+        ["Pedidos"] = "Orders",
+        ["ItensPedido"] = "OrderItems",
+        ["Pratos"] = "Dishes",
+        ["Mesas"] = "Tables",
+        ["FechamentosComanda"] = "ComandaClosures",
+    };
 
     public AuditQueryValidator()
     {

@@ -15,14 +15,14 @@ public class PrecoPratoEndpointsTests(HamgueriaApiFactory factory)
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
 
-        var criado = await admin.Http.PostAsJsonAsync("/api/dish",
+        var criado = await admin.Http.PostAsJsonAsync("/api/prato",
             new CriarPratoDto($"Preço {Guid.NewGuid():N}"[..30], "teste", 19.99m, Categoria.Bebidas), admin.Json);
         Assert.Equal(HttpStatusCode.Created, criado.StatusCode);
         var id = (await admin.ReadAsync<PratoRespostaDto>(criado))!.Id;
 
-        var raw = await admin.Http.GetStringAsync($"/api/dish/{id}");
-        Assert.Equal(19.99m, JsonDocument.Parse(raw).RootElement.GetProperty("price").GetDecimal());
-        Assert.Contains("\"price\":19.99", raw);
+        var raw = await admin.Http.GetStringAsync($"/api/prato/{id}");
+        Assert.Equal(19.99m, JsonDocument.Parse(raw).RootElement.GetProperty("preco").GetDecimal());
+        Assert.Contains("\"preco\":19.99", raw);
     }
 
     [Fact(DisplayName = "016/CA-02 (falha): preço com 3 casas é recusado pela API")]
@@ -31,11 +31,11 @@ public class PrecoPratoEndpointsTests(HamgueriaApiFactory factory)
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
 
-        var response = await admin.Http.PostAsJsonAsync("/api/dish",
+        var response = await admin.Http.PostAsJsonAsync("/api/prato",
             new CriarPratoDto("Prato com centavo quebrado", "teste", 19.999m, Categoria.Bebidas), admin.Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("price", (await admin.ReadProblemAsync(response)).Errors!.Keys, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("preco", (await admin.ReadProblemAsync(response)).Errors!.Keys, StringComparer.OrdinalIgnoreCase);
     }
 
     [Fact(DisplayName = "016/CA-03: três itens de R$ 0,10 somam R$ 0,30 exatos, pelo pedido de verdade")]
@@ -43,7 +43,7 @@ public class PrecoPratoEndpointsTests(HamgueriaApiFactory factory)
     {
         var admin = factory.CreateApiClient();
         await admin.LoginAsAdminAsync();
-        var criado = await admin.Http.PostAsJsonAsync("/api/dish",
+        var criado = await admin.Http.PostAsJsonAsync("/api/prato",
             new CriarPratoDto($"Dez centavos {Guid.NewGuid():N}"[..30], "teste", 0.10m, Categoria.Bebidas), admin.Json);
         var prato = (await admin.ReadAsync<PratoRespostaDto>(criado))!;
         var cliente = factory.CreateApiClient();

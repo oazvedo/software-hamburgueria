@@ -1,8 +1,4 @@
-using System.Text.Json.Serialization;
-
 namespace SoftwareHamgueria.Application.DTOs.Pedido;
 
-/// <summary>Query of a customer's comanda: <c>GET /api/order/comanda?tableId&amp;customer</c>.</summary>
-public record ConsultaComanda(
-    [property: JsonPropertyName("tableId")] Guid MesaId,
-    [property: JsonPropertyName("customer")] string Cliente);
+/// <summary>Query of a customer's comanda: <c>GET /api/pedido/comanda?mesaId&amp;cliente</c>.</summary>
+public record ConsultaComanda(Guid MesaId, string Cliente);

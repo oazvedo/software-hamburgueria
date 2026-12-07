@@ -24,29 +24,29 @@ interface TableGroup {
 function groupByTable(pedidos: PedidoResposta[]): TableGroup[] {
   const mesas = new Map<string, PedidoResposta[]>()
   for (const o of pedidos) {
-    const list = mesas.get(o.tableId) ?? []
+    const list = mesas.get(o.mesaId) ?? []
     list.push(o)
-    mesas.set(o.tableId, list)
+    mesas.set(o.mesaId, list)
   }
 
   return [...mesas.values()]
     .map((pedidosMesa) => {
       const comandaMap = new Map<string, PedidoResposta[]>()
       for (const o of pedidosMesa) {
-        const list = comandaMap.get(o.customerName) ?? []
+        const list = comandaMap.get(o.nomeCliente) ?? []
         list.push(o)
-        comandaMap.set(o.customerName, list)
+        comandaMap.set(o.nomeCliente, list)
       }
       const comandas: ComandaGroup[] = [...comandaMap.entries()].map(([customerName, list]) => ({
         customerName,
-        pedidos: list.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+        pedidos: list.sort((a, b) => new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime()),
         total: list.reduce((s, o) => s + totalPedido(o), 0),
         active: list.filter((o) => !estaFinalizado(o.status)).length,
         closed: comandaEstaFechada(list),
       }))
       return {
-        tableId: pedidosMesa[0].tableId,
-        tableName: pedidosMesa[0].tableName,
+        tableId: pedidosMesa[0].mesaId,
+        tableName: pedidosMesa[0].nomeMesa,
         comandas,
         total: comandas.reduce((s, c) => s + c.total, 0),
       }
@@ -62,7 +62,7 @@ function OrderRow({ pedido }: { pedido: PedidoResposta }) {
         <DataText className="text-xs text-muted-foreground">
           order/<span className="text-foreground">{pedido.id.slice(0, 8)}</span>
           <span className="mx-2">·</span>
-          {rotuloEspera(pedido.createdAt)}
+          {rotuloEspera(pedido.criadoEm)}
         </DataText>
         {/* The badge keeps its one line on narrow screens; the id/time line wraps instead. */}
         <span className="shrink-0">
@@ -70,12 +70,12 @@ function OrderRow({ pedido }: { pedido: PedidoResposta }) {
         </span>
       </div>
       <ul className="mt-2 flex flex-col gap-1 text-sm">
-        {pedido.items.map((item) => (
-          <li key={item.dishId}>
+        {pedido.itens.map((item) => (
+          <li key={item.pratoId}>
             <span className="text-foreground">
-              <DataText className="text-muted-foreground">{item.quantity}×</DataText> {item.dishName}
+              <DataText className="text-muted-foreground">{item.quantidade}×</DataText> {item.nomePrato}
             </span>
-            {item.notes && <ObservacaoItem notes={item.notes} inline className="font-medium text-brand" />}
+            {item.observacao && <ObservacaoItem notes={item.observacao} inline className="font-medium text-brand" />}
           </li>
         ))}
       </ul>

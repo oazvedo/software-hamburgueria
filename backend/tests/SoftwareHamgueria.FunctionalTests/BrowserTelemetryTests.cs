@@ -23,7 +23,7 @@ public class BrowserTelemetryTests(HamgueriaApiFactory factory)
             ActivityStopped = seen.Add,
         };
         ActivitySource.AddActivityListener(listener);
-        var request = new HttpRequestMessage(HttpMethod.Get, "/api/dish");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/prato");
         request.Headers.Add("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom().ToHexString()}-01");
 
         (await factory.CreateClient().SendAsync(request)).EnsureSuccessStatusCode();

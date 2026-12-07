@@ -4,7 +4,7 @@ import { queryKeys } from '@/shared/api/queryKeys'
 import type { Mesa } from '@/entities/mesa/model/types'
 
 export async function listarMesas(): Promise<Mesa[]> {
-  const { data } = await httpClient.get<Mesa[]>('/api/table')
+  const { data } = await httpClient.get<Mesa[]>('/api/mesa')
   return data
 }
 

@@ -11,7 +11,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 beforeEach(() => {
   vi.clearAllMocks()
-  usePedidoStore.setState({ tableId: 't1', customerName: 'Ana', items: [] })
+  usePedidoStore.setState({ mesaId: 't1', nomeCliente: 'Ana', itens: [] })
   usePedidoStore.getState().addDish(mockPratos[3])
 })
 
@@ -27,19 +27,19 @@ describe('envio do pedido', () => {
     const mutation = await submit()
 
     expect(mutation.isSuccess).toBe(true)
-    expect(mutation.data).toMatchObject({ status: 'Created', customerName: 'Ana', tableId: 't1' })
-    expect(usePedidoStore.getState()).toMatchObject({ items: [], tableId: 't1', customerName: 'Ana' })
+    expect(mutation.data).toMatchObject({ status: 'Criado', nomeCliente: 'Ana', mesaId: 't1' })
+    expect(usePedidoStore.getState()).toMatchObject({ itens: [], mesaId: 't1', nomeCliente: 'Ana' })
   })
 
   it('001/CA-04: se o servidor recusa o pedido, o carrinho é mantido', async () => {
     server.use(
-      http.post('/api/order', () =>
+      http.post('/api/pedido', () =>
         HttpResponse.json(
           {
             type: 'https://hamgueria.dev/erros/validacao',
             title: 'Alguns dados não passaram na checagem.',
             status: 400,
-            errors: { customerName: ['Informe o nome da comanda.'] },
+            errors: { nomeCliente: ['Informe o nome da comanda.'] },
           },
           { status: 400 },
         ),
@@ -49,27 +49,27 @@ describe('envio do pedido', () => {
     const mutation = await submit()
 
     expect(mutation.isError).toBe(true)
-    expect(usePedidoStore.getState().items).toHaveLength(1)
+    expect(usePedidoStore.getState().itens).toHaveLength(1)
     // The checkout shows field errors next to the field; no generic toast on top of it.
     expect(toast.error).not.toHaveBeenCalled()
   })
 
   it('003/CA-12: prato inativo mostra a mensagem do sistema no aviso, e não o texto genérico', async () => {
-    mockPratos[3].isActive = false
+    mockPratos[3].ativo = false
     try {
       const mutation = await submit()
 
       expect(mutation.isError).toBe(true)
       expect(toast.error).toHaveBeenCalledWith('O prato Burger Monolito não está disponível.')
-      expect(usePedidoStore.getState().items).toHaveLength(1)
+      expect(usePedidoStore.getState().itens).toHaveLength(1)
     } finally {
-      mockPratos[3].isActive = true
+      mockPratos[3].ativo = true
     }
   })
 
   it('003/CA-12: falha inesperada mostra a mensagem neutra do sistema', async () => {
     server.use(
-      http.post('/api/order', () =>
+      http.post('/api/pedido', () =>
         HttpResponse.json(
           { type: 'https://hamgueria.dev/erros/falha', title: 'Algo deu errado do nosso lado. Tente de novo.', status: 500 },
           { status: 500 },
@@ -83,7 +83,7 @@ describe('envio do pedido', () => {
   })
 
   it('003/CA-12: sem resposta do servidor, o aviso usa o texto da tela', async () => {
-    server.use(http.post('/api/order', () => HttpResponse.error()))
+    server.use(http.post('/api/pedido', () => HttpResponse.error()))
 
     await submit()
 

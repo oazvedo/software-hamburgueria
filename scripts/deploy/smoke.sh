@@ -55,7 +55,7 @@ confere "CA-09: /api/health responde Healthy pelo web" espera_saude
 # CA-03: tela e cardápio real pelo endereço público
 confere "CA-03: a tela abre" sh -c "curl -sf '$BASE/' | grep -q 'id=\"root\"'"
 confere "CA-03: rota da SPA cai no index.html" sh -c "curl -sf '$BASE/producao' | grep -q 'id=\"root\"'"
-confere "CA-03: cardápio real (semeado) em /api/dish" sh -c "curl -sf '$BASE/api/dish' | grep -q '\"isActive\"'"
+confere "CA-03: cardápio real (semeado) em /api/prato" sh -c "curl -sf '$BASE/api/prato' | grep -q '\"ativo\"'"
 login() { curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' \
   -d "{\"username\":\"cozinha\",\"password\":\"$1\"}" "$BASE/api/auth/login"; }
 confere "CA-03: a cozinha entra com a senha do .env" test "$(login "$ADMIN_PASSWORD")" = 200
@@ -68,17 +68,17 @@ for svc in postgres:5432 rabbitmq:5672 rabbitmq:15672 api:8080; do
 done
 
 # CA-08: pedido real pelo web
-dish=$(curl -s "$BASE/api/dish" | grep -o '"id":"[^"]*","name":"[^"]*","description":"[^"]*","price":[0-9.]*,"category":"[^"]*","isActive":true' | head -n1 | sed 's/"id":"\([^"]*\)".*/\1/')
-table=$(curl -s "$BASE/api/table" | grep -o '"id":"[^"]*"' | head -n1 | sed 's/"id":"\(.*\)"/\1/')
+dish=$(curl -s "$BASE/api/prato" | grep -o '"id":"[^"]*","nome":"[^"]*","descricao":"[^"]*","preco":[0-9.]*,"categoria":"[^"]*","ativo":true' | head -n1 | sed 's/"id":"\([^"]*\)".*/\1/')
+table=$(curl -s "$BASE/api/mesa" | grep -o '"id":"[^"]*"' | head -n1 | sed 's/"id":"\(.*\)"/\1/')
 order=$(curl -s -H 'content-type: application/json' \
-  -d "{\"tableId\":\"$table\",\"customerName\":\"Fumaca\",\"items\":[{\"dishId\":\"$dish\",\"quantity\":1}]}" \
-  "$BASE/api/order" | grep -o '"id":"[^"]*"' | head -n1 | sed 's/"id":"\(.*\)"/\1/')
+  -d "{\"mesaId\":\"$table\",\"nomeCliente\":\"Fumaca\",\"itens\":[{\"pratoId\":\"$dish\",\"quantidade\":1}]}" \
+  "$BASE/api/pedido" | grep -o '"id":"[^"]*"' | head -n1 | sed 's/"id":"\(.*\)"/\1/')
 confere "CA-08: pedido criado pela tela publicada vai para a API real" test -n "$order"
 
 novo_pedido() {
   [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' \
-    -d "{\"tableId\":\"$table\",\"customerName\":\"Fumaca\",\"items\":[{\"dishId\":\"$dish\",\"quantity\":1}]}" \
-    "$BASE/api/order")" = 201 ]
+    -d "{\"mesaId\":\"$table\",\"nomeCliente\":\"Fumaca\",\"itens\":[{\"pratoId\":\"$dish\",\"quantidade\":1}]}" \
+    "$BASE/api/pedido")" = 201 ]
 }
 
 # 005/CA-03, CA-07, CA-04: a fila cai com tudo no ar, pedidos seguem, e os eventos saem quando ela volta
@@ -94,10 +94,10 @@ ate 60 "005/CA-04: a fila volta e os eventos esperando saem sozinhos" \
 # 004/CA-07 e 005/CA-09: reiniciar tudo de uma vez (como um reboot da instância, sem ordem e sem `up --wait`)
 dc restart >/dev/null 2>&1
 ate 60 "005/CA-09: depois de reiniciar tudo de uma vez, pedidos voltam sozinhos em até 1 minuto" novo_pedido
-confere "CA-07: o pedido continua lá depois do reinício" test "$(status "$BASE/api/order/$order")" = 200
+confere "CA-07: o pedido continua lá depois do reinício" test "$(status "$BASE/api/pedido/$order")" = 200
 dc up -d --build --force-recreate --wait >/dev/null 2>&1
 confere "CA-07: depois de publicar de novo, a pilha volta saudável" espera_saude
-confere "CA-07: o pedido continua lá depois da nova versão" test "$(status "$BASE/api/order/$order")" = 200
+confere "CA-07: o pedido continua lá depois da nova versão" test "$(status "$BASE/api/pedido/$order")" = 200
 
 # CA-09 (falha): banco parado
 dc stop postgres >/dev/null 2>&1

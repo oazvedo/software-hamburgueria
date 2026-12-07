@@ -40,8 +40,8 @@ public class OutboxTests(HamgueriaApiFactory factory)
         var fn = $"test_fail_{Guid.NewGuid():N}";
         await ExecAsync($"""
             CREATE FUNCTION {fn}() RETURNS trigger LANGUAGE plpgsql AS $$
-            BEGIN IF NEW."CustomerName" = '{customer}' THEN RAISE EXCEPTION 'falha de teste'; END IF; RETURN NEW; END $$;
-            CREATE TRIGGER {fn} BEFORE INSERT ON "Orders" FOR EACH ROW EXECUTE FUNCTION {fn}();
+            BEGIN IF NEW."NomeCliente" = '{customer}' THEN RAISE EXCEPTION 'falha de teste'; END IF; RETURN NEW; END $$;
+            CREATE TRIGGER {fn} BEFORE INSERT ON "Pedidos" FOR EACH ROW EXECUTE FUNCTION {fn}();
             """);
         try
         {
@@ -53,13 +53,13 @@ public class OutboxTests(HamgueriaApiFactory factory)
             // shared database insert sample rows with other keys (OutboxRetentionTests).
             Assert.Equal(0, await ScalarAsync("""
                 SELECT count(*) FROM "OutboxMessages" m
-                LEFT JOIN "Orders" o ON o."Id"::text = m."Payload"
+                LEFT JOIN "Pedidos" o ON o."Id"::text = m."Payload"
                 WHERE m."RoutingKey" LIKE 'order.%' AND o."Id" IS NULL
                 """));
         }
         finally
         {
-            await ExecAsync($"""DROP TRIGGER IF EXISTS {fn} ON "Orders"; DROP FUNCTION IF EXISTS {fn}();""");
+            await ExecAsync($"""DROP TRIGGER IF EXISTS {fn} ON "Pedidos"; DROP FUNCTION IF EXISTS {fn}();""");
         }
     }
 }

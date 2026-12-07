@@ -10,7 +10,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const renderAt = (id: string) => renderWithProviders(<StatusPedidoPage />, { route: `/pedido/${id}`, path: '/pedido/:id' })
 const newOrder = () =>
-  criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 2 }, { dishId: 'd2', quantity: 1 }] })
+  criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 2 }, { pratoId: 'd2', quantidade: 1 }] })
 
 describe('cliente muda o próprio pedido (spec 015)', () => {
   it('015/CA-01: no aparelho que fez o pedido, cancelar pede confirmação e cancela', async () => {
@@ -22,7 +22,7 @@ describe('cliente muda o próprio pedido (spec 015)', () => {
     expect(within(dialog).getByText('A cozinha deixa de prepará-lo. Não dá para desfazer.')).toBeTruthy()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar pedido' }))
 
-    await vi.waitFor(async () => expect((await obterPedido(pedido.id)).status).toBe('Cancelled'))
+    await vi.waitFor(async () => expect((await obterPedido(pedido.id)).status).toBe('Cancelado'))
     expect(await screen.findAllByText('Cancelado')).toBeTruthy()
   })
 
@@ -37,8 +37,8 @@ describe('cliente muda o próprio pedido (spec 015)', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar alteração' }))
 
     await vi.waitFor(async () => {
-      const items = (await obterPedido(pedido.id)).items
-      expect(items.map((i) => [i.dishName, i.quantity])).toEqual([['Burger Monolito', 3]])
+      const items = (await obterPedido(pedido.id)).itens
+      expect(items.map((i) => [i.nomePrato, i.quantidade])).toEqual([['Burger Monolito', 3]])
     })
   })
 
@@ -69,7 +69,7 @@ describe('cliente muda o próprio pedido (spec 015)', () => {
   it('015/CA-05 (falha): pedido servido não oferece alterar nem cancelar', async () => {
     const pedido = await newOrder()
     setToken('mock-kitchen-jwt')
-    await atualizarStatusPedido(pedido.id, 'Done')
+    await atualizarStatusPedido(pedido.id, 'Pronto')
     clearToken()
     renderAt(pedido.id)
 

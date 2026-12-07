@@ -12,15 +12,15 @@ import { formatCurrency } from '@/shared/lib/formatCurrency'
 
 export function PedidoJsonPanel() {
   const theme = useThemeStore((s) => s.theme)
-  const tableId = usePedidoStore((s) => s.tableId)
-  const customerName = usePedidoStore((s) => s.customerName)
-  const items = usePedidoStore((s) => s.items)
+  const tableId = usePedidoStore((s) => s.mesaId)
+  const customerName = usePedidoStore((s) => s.nomeCliente)
+  const items = usePedidoStore((s) => s.itens)
   const setQuantity = usePedidoStore((s) => s.setQuantity)
   const setNotes = usePedidoStore((s) => s.setNotes)
   const clear = usePedidoStore((s) => s.clear)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
-  const json = montarPedidoJson({ tableId, customerName, items })
+  const json = montarPedidoJson({ mesaId: tableId, nomeCliente: customerName, itens: items })
   const code = JSON.stringify(json, null, 2)
   const canSubmit = Boolean(tableId) && items.length > 0
 
@@ -64,23 +64,23 @@ export function PedidoJsonPanel() {
       {items.length > 0 && (
         <div className="max-h-64 overflow-auto border-t border-border p-3">
           {items.map((item) => (
-            <div key={item.dishId} className="flex flex-col gap-1.5 border-b border-border/60 py-2 last:border-b-0">
+            <div key={item.pratoId} className="flex flex-col gap-1.5 border-b border-border/60 py-2 last:border-b-0">
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate text-foreground">{item.name}</span>
+                <span className="truncate text-foreground">{item.nome}</span>
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">
-                    {formatCurrency(item.price * item.quantity)}
+                    {formatCurrency(item.preco * item.quantidade)}
                   </span>
                   <QuantityStepper
-                    value={item.quantity}
+                    value={item.quantidade}
                     max={QUANTIDADE_MAXIMA_ITEM}
-                    onChange={(q) => setQuantity(item.dishId, q)}
+                    onChange={(q) => setQuantity(item.pratoId, q)}
                   />
                 </div>
               </div>
               <Input
-                value={item.notes}
-                onChange={(e) => setNotes(item.dishId, e.target.value)}
+                value={item.observacao}
+                onChange={(e) => setNotes(item.pratoId, e.target.value)}
                 placeholder="observações (ex.: sem cebola)"
                 maxLength={200}
                 className="h-7 text-xs"

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Globe, History } from 'lucide-react'
-import { AUDIT_OPERATION_LABEL, AUDIT_TABLE_LABEL, useAuditLog } from '@/entities/audit'
+import { AUDIT_OPERATION_LABEL, AUDIT_TABLE_LABEL, auditTableLabel, useAuditLog } from '@/entities/audit'
 import type { AuditEntry, AuditTable } from '@/entities/audit'
 import { DataText } from '@/shared/ui/atoms'
 import {
@@ -64,7 +64,7 @@ function Row({ entry }: { entry: AuditEntry }) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-foreground">
           <span className="font-medium">{entry.author}</span> {AUDIT_OPERATION_LABEL[entry.operation]}{' '}
-          {AUDIT_TABLE_LABEL[entry.table]}{' '}
+          {auditTableLabel(entry.table)}{' '}
           {entry.rowId && <DataText className="text-xs text-muted-foreground">{entry.rowId.slice(0, 8)}</DataText>}
         </p>
         <DataText className="text-xs text-muted-foreground">{formatWhen(entry.createdAt)}</DataText>

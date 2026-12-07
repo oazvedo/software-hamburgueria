@@ -6,75 +6,90 @@ import type { ItemPedido, PratoDisponivel } from '@/entities/pedido/model/types'
 export const QUANTIDADE_MAXIMA_ITEM = 20
 
 interface OrderState {
-  tableId: string | null
-  customerName: string
-  items: ItemPedido[]
-  setTable: (tableId: string | null) => void
-  setCustomerName: (customerName: string) => void
+  mesaId: string | null
+  nomeCliente: string
+  itens: ItemPedido[]
+  setTable: (mesaId: string | null) => void
+  setCustomerName: (nomeCliente: string) => void
   addDish: (prato: PratoDisponivel) => void
-  removeDish: (dishId: string) => void
-  setQuantity: (dishId: string, quantity: number) => void
-  setNotes: (dishId: string, notes: string) => void
+  removeDish: (pratoId: string) => void
+  setQuantity: (pratoId: string, quantidade: number) => void
+  setNotes: (pratoId: string, observacao: string) => void
   clear: () => void
+}
+
+interface ComandaSalva {
+  mesaId: string | null
+  nomeCliente: string
+}
+
+/** Lê a comanda salva antes da spec 027 (`tableId`, `customerName`) com os nomes novos. */
+export function migrarComandaSalva(salvo: unknown, versao: number): ComandaSalva {
+  const estado = (salvo ?? {}) as Record<string, unknown>
+  if (versao >= 1) return { mesaId: (estado.mesaId as string | null) ?? null, nomeCliente: (estado.nomeCliente as string) ?? '' }
+  return { mesaId: (estado.tableId as string | null) ?? null, nomeCliente: (estado.customerName as string) ?? '' }
 }
 
 export const usePedidoStore = create<OrderState>()(
   persist(
     (set) => ({
-      tableId: null,
-      customerName: '',
-      items: [],
+      mesaId: null,
+      nomeCliente: '',
+      itens: [],
       // A comanda belongs to a table, so switching tables drops the active
       // comanda name (the checkout modal then offers that table's own comandas).
-      setTable: (tableId) =>
-        set((state) => (state.tableId === tableId ? { tableId } : { tableId, customerName: '' })),
-      setCustomerName: (customerName) => set({ customerName }),
+      setTable: (mesaId) =>
+        set((state) => (state.mesaId === mesaId ? { mesaId } : { mesaId, nomeCliente: '' })),
+      setCustomerName: (nomeCliente) => set({ nomeCliente }),
       addDish: (prato) =>
         set((state) => {
-          const existing = state.items.find((i) => i.dishId === prato.id)
+          const existing = state.itens.find((i) => i.pratoId === prato.id)
           if (existing) {
             return {
-              items: state.items.map((i) =>
-                i.dishId === prato.id ? { ...i, quantity: Math.min(i.quantity + 1, QUANTIDADE_MAXIMA_ITEM) } : i,
+              itens: state.itens.map((i) =>
+                i.pratoId === prato.id ? { ...i, quantidade: Math.min(i.quantidade + 1, QUANTIDADE_MAXIMA_ITEM) } : i,
               ),
             }
           }
           return {
-            items: [
-              ...state.items,
+            itens: [
+              ...state.itens,
               {
-                dishId: prato.id,
-                name: prato.name,
-                category: prato.category,
-                price: prato.price,
-                quantity: 1,
-                notes: '',
+                pratoId: prato.id,
+                nome: prato.nome,
+                categoria: prato.categoria,
+                preco: prato.preco,
+                quantidade: 1,
+                observacao: '',
               },
             ],
           }
         }),
-      removeDish: (dishId) =>
-        set((state) => ({ items: state.items.filter((i) => i.dishId !== dishId) })),
-      setQuantity: (dishId, quantity) =>
+      removeDish: (pratoId) =>
+        set((state) => ({ itens: state.itens.filter((i) => i.pratoId !== pratoId) })),
+      setQuantity: (pratoId, quantidade) =>
         set((state) => ({
-          items:
-            quantity <= 0
-              ? state.items.filter((i) => i.dishId !== dishId)
-              : state.items.map((i) =>
-                  i.dishId === dishId ? { ...i, quantity: Math.min(quantity, QUANTIDADE_MAXIMA_ITEM) } : i,
+          itens:
+            quantidade <= 0
+              ? state.itens.filter((i) => i.pratoId !== pratoId)
+              : state.itens.map((i) =>
+                  i.pratoId === pratoId ? { ...i, quantidade: Math.min(quantidade, QUANTIDADE_MAXIMA_ITEM) } : i,
                 ),
         })),
-      setNotes: (dishId, notes) =>
+      setNotes: (pratoId, observacao) =>
         set((state) => ({
-          items: state.items.map((i) => (i.dishId === dishId ? { ...i, notes } : i)),
+          itens: state.itens.map((i) => (i.pratoId === pratoId ? { ...i, observacao } : i)),
         })),
       // Clears the cart items but keeps table + comanda name so the next order
       // stays on the same tab (they're part of the persisted session context).
-      clear: () => set({ items: [] }),
+      clear: () => set({ itens: [] }),
     }),
     {
       name: 'hamgueria-comanda',
-      partialize: (state) => ({ customerName: state.customerName, tableId: state.tableId }),
+      partialize: (state) => ({ nomeCliente: state.nomeCliente, mesaId: state.mesaId }),
+      // Versão 1 (spec 027): os campos passaram para português. Quem já tinha a comanda salva continua nela (CA-06).
+      version: 1,
+      migrate: (salvo, versao) => migrarComandaSalva(salvo, versao),
     },
   ),
 )

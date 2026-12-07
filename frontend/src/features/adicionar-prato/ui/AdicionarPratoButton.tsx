@@ -8,7 +8,7 @@ import { Button } from '@/shared/ui/shadcn'
 export function AdicionarPratoButton({ prato }: { prato: Prato }) {
   const addDish = usePedidoStore((s) => s.addDish)
   const setQuantity = usePedidoStore((s) => s.setQuantity)
-  const quantity = usePedidoStore((s) => s.items.find((i) => i.dishId === prato.id)?.quantity ?? 0)
+  const quantity = usePedidoStore((s) => s.itens.find((i) => i.pratoId === prato.id)?.quantidade ?? 0)
 
   if (quantity === 0) {
     return (
@@ -24,8 +24,8 @@ export function AdicionarPratoButton({ prato }: { prato: Prato }) {
       value={quantity}
       max={QUANTIDADE_MAXIMA_ITEM}
       onChange={(n) => setQuantity(prato.id, n)}
-      decreaseLabel={`Tirar um ${prato.name}`}
-      increaseLabel={`Mais um ${prato.name}`}
+      decreaseLabel={`Tirar um ${prato.nome}`}
+      increaseLabel={`Mais um ${prato.nome}`}
     />
   )
 }

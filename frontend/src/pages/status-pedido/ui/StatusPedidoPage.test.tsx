@@ -9,7 +9,7 @@ const renderAt = (id: string) => renderWithProviders(<StatusPedidoPage />, { rou
 
 describe('acompanhamento do pedido', () => {
   it('001/CA-06: a tela mostra o pedido criado no estágio "em produção"', async () => {
-    const pedido = await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 2 }] })
+    const pedido = await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 2 }] })
 
     renderAt(pedido.id)
 
@@ -27,12 +27,12 @@ describe('acompanhamento do pedido', () => {
 
   it('006/CA-05, CA-08: pedido servido mostra a observação com ícone oculto e a mensagem sem travessão nem emoji', async () => {
     const pedido = await criarPedido({
-      tableId: 't1',
-      customerName: 'Ana',
-      items: [{ dishId: 'd4', quantity: 1, notes: 'sem cebola' }],
+      mesaId: 't1',
+      nomeCliente: 'Ana',
+      itens: [{ pratoId: 'd4', quantidade: 1, observacao: 'sem cebola' }],
     })
     setToken('mock-kitchen-jwt') // the kitchen serves it
-    await atualizarStatusPedido(pedido.id, 'Done')
+    await atualizarStatusPedido(pedido.id, 'Pronto')
     clearToken()
 
     renderAt(pedido.id)

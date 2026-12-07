@@ -6,13 +6,12 @@ using SoftwareHamgueria.Application.Services.Interfaces;
 namespace SoftwareHamgueria.API.Controllers;
 
 [ApiController]
-// Rota fixa: o nome da classe não muda o endereço. Fica em inglês até a fase 3 da spec 027.
-[Route("api/Dish")]
+[Route("api/[controller]")]
 public class PratoController(IPratoService pratoService) : ControllerBase
 {
     [HttpGet]
     /// <param name="active">true = only the dishes the kitchen can make (the public menu, spec 024).</param>
-    public async Task<IActionResult> Listar([FromQuery(Name = "active")] bool ativos = false) => Ok(await pratoService.ListarAsync(ativos));
+    public async Task<IActionResult> Listar([FromQuery] bool ativos = false) => Ok(await pratoService.ListarAsync(ativos));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> ObterPorId(Guid id)
@@ -34,7 +33,7 @@ public class PratoController(IPratoService pratoService) : ControllerBase
     public async Task<IActionResult> Atualizar(Guid id, [FromBody] AtualizarPratoDto dto) =>
         Ok(await pratoService.AtualizarAsync(id, dto));
 
-    [HttpPatch("{id:guid}/disable")]
+    [HttpPatch("{id:guid}/desativar")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Desativar(Guid id)
     {
@@ -42,7 +41,7 @@ public class PratoController(IPratoService pratoService) : ControllerBase
         return NoContent();
     }
 
-    [HttpPatch("{id:guid}/enable")]
+    [HttpPatch("{id:guid}/ativar")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Ativar(Guid id)
     {

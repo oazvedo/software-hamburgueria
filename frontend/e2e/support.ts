@@ -8,7 +8,7 @@ export function skipRealWithoutApi() {
   // oxlint-disable-next-line no-empty-pattern
   test.beforeAll(async ({}, testInfo) => {
     if (testInfo.project.name !== 'real') return
-    const up = await fetch(`${API}/api/dish`).then((r) => r.ok).catch(() => false)
+    const up = await fetch(`${API}/api/prato`).then((r) => r.ok).catch(() => false)
     test.skip(!up, `API fora do ar em ${API}: suba a API na base hamgueria_e2e (CLAUDE.md) para o modo real.`)
   })
 }

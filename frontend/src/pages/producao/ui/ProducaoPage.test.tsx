@@ -21,7 +21,7 @@ afterEach(() => {
 
 describe('tela da cozinha', () => {
   it('006/CA-07, CA-05: dado em fonte de terminal com algarismos alinhados, nome e observação na fonte normal', async () => {
-    await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 2, notes: 'sem cebola' }] })
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 2, observacao: 'sem cebola' }] })
 
     renderWithProviders(<ProducaoPage />)
 
@@ -39,9 +39,9 @@ describe('tela da cozinha', () => {
   })
 
   it('006/CA-07: tempo de espera, id, total e contagens também usam a fonte de dados', async () => {
-    await criarPedido({ tableId: 't1', customerName: 'Ana', items: [{ dishId: 'd4', quantity: 1 }] })
-    const served = await criarPedido({ tableId: 't2', customerName: 'Bia', items: [{ dishId: 'd4', quantity: 1 }] })
-    await atualizarStatusPedido(served.id, 'Done')
+    await criarPedido({ mesaId: 't1', nomeCliente: 'Ana', itens: [{ pratoId: 'd4', quantidade: 1 }] })
+    const served = await criarPedido({ mesaId: 't2', nomeCliente: 'Bia', itens: [{ pratoId: 'd4', quantidade: 1 }] })
+    await atualizarStatusPedido(served.id, 'Pronto')
     const isData = (el: Element) => {
       const data = el.closest('.font-mono')
       expect(data).not.toBeNull()
@@ -66,7 +66,7 @@ describe('tela da cozinha', () => {
   })
 
   it('006/CA-09: falha ao carregar mostra mensagem séria, sem travessão, dizendo o que fazer', async () => {
-    server.use(http.get('/api/order', () => HttpResponse.json({ status: 500 }, { status: 500 })))
+    server.use(http.get('/api/pedido', () => HttpResponse.json({ status: 500 }, { status: 500 })))
 
     renderWithProviders(<ProducaoPage />)
 

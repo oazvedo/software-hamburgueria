@@ -7,12 +7,12 @@ import { usePedidoStore } from '@/entities/pedido'
 import { useMesas } from '@/entities/mesa'
 
 function ComandaChip() {
-  const tableId = usePedidoStore((s) => s.tableId)
-  const customerName = usePedidoStore((s) => s.customerName)
+  const tableId = usePedidoStore((s) => s.mesaId)
+  const customerName = usePedidoStore((s) => s.nomeCliente)
   const { data: mesas } = useMesas()
   if (!tableId || !customerName.trim()) return null
 
-  const tableName = mesas?.find((t) => t.id === tableId)?.tableName
+  const tableName = mesas?.find((t) => t.id === tableId)?.nome
 
   return (
     <Link
