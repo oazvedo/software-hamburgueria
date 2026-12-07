@@ -5,7 +5,7 @@ com IA seguindo um fluxo spec-driven (metodologia de `oazvedo/spec-driven-study`
 Documentação em PT-BR. **Nomes de domínio em português, sem acento, com sufixo técnico em inglês** (`Pedido`,
 `IPedidoRepository`, `CriarAsync`); auditoria, telemetria, jobs, outbox e a fila RabbitMQ ficam em inglês (ADR 0032).
 Rotas (`/api/pedido`), JSON e banco (`Pedidos`, `NomeCliente`) também em português. Nome antigo que sobrar no código é
-apontado por `sh scripts/dev/nomes-antigos.sh` (exceção só com `nome-antigo: <motivo>` na linha). Textos de interface
+apontado por `sh scripts/dev/nomes-antigos.sh`, que roda no CI (exceção só com `nome-antigo: <motivo>` na linha). Textos de interface
 em português.
 
 ## Antes de qualquer coisa

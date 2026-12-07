@@ -64,6 +64,12 @@ jobs:
         run: |
           sh scripts/ui/fsd-lint.test.sh
           sh scripts/ui/gate.sh
+      # Spec 027, CA-10: no English domain names left in backend or frontend code (ADR 0032).
+      - name: Nomes antigos
+        working-directory: .
+        run: |
+          sh scripts/dev/nomes-antigos.test.sh
+          sh scripts/dev/nomes-antigos.sh
 
   e2e:
     runs-on: ubuntu-latest

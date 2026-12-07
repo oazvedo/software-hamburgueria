@@ -92,6 +92,7 @@
   - Arquivos: `scripts/dev/nomes-antigos.sh` (novo) e `scripts/dev/nomes-antigos.test.sh`
   - Cobre: CA-10
   - Verificação: `sh scripts/dev/nomes-antigos.test.sh` → `ok`; `sh scripts/dev/nomes-antigos.sh` → sai 0
+  - Roda no CI (job `frontend`, step "Nomes antigos"), para o CA-10 não depender de alguém lembrar
 
 - [x] **T12. Docs e skills no padrão novo**
   - Arquivos: `CLAUDE.md` (tira a nota de transição), `.claude/skills/dotnet-feature/**` e
