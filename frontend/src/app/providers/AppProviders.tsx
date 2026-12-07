@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { useOrderStore } from '@/entities/order'
+import { usePedidoStore } from '@/entities/pedido'
 import { setAuditAuthor } from '@/shared/api/auditHeaders'
 import { followSystemTheme } from '@/shared/theme'
 import { BrowserRouter } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { ThemeProvider } from '@/app/providers/ThemeProvider'
 
 /** Keeps the audit author (the comanda name) in step with the cart (ADR 0027). */
 function AuditAuthorSync() {
-  const customerName = useOrderStore((s) => s.customerName)
+  const customerName = usePedidoStore((s) => s.customerName)
   useEffect(() => setAuditAuthor(customerName), [customerName])
   return null
 }

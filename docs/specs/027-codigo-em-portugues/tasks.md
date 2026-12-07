@@ -41,19 +41,19 @@
     `cd frontend && npm run e2e:real` com a API do worktree → verde
 
 ## Fase 2: frontend interno (PR 2)
-- [ ] **T05. Entities `prato`, `mesa`, `pedido`**
+- [x] **T05. Entities `prato`, `mesa`, `pedido`**
   - Arquivos: `entities/{prato,mesa,pedido}/**`, `shared/api/queryKeys.ts`
   - Cobre: CA-01 (parcial)
   - Verificação: `cd frontend && npm test -- entities` → verde; `npm run build` → ok
 
-- [ ] **T06. Features, widgets e pages**
+- [x] **T06. Features, widgets e pages**
   - Arquivos: `features/{adicionar-prato,enviar-pedido,gerenciar-pedido,alterar-proprio-pedido,selecionar-mesa,fechar-comanda}/**`,
     `widgets/{catalogo-cardapio,pedido-json,comandas-esquecidas,fila-cozinha,mesas-cozinha,barra-cozinha}/**`,
     `pages/{cardapio,status-pedido,comandas-mesa,producao}/**`, imports em `pages/comanda`, `widgets/header`, `shared/mocks`
   - Cobre: CA-01, CA-02
   - Verificação: `cd frontend && npm test && npm run lint && npm run build` → verde; `sh scripts/ui/gate.sh` → sai 0
 
-- [ ] **T07. Rotas de tela em português com redirecionamento**
+- [x] **T07. Rotas de tela em português com redirecionamento**
   - Arquivos: `app/router/routes.tsx` (`/cardapio`, `/pedido/:id`; `/menu` e `/order/:id` redirecionam), links internos,
     `app/router/routes.test.tsx` (novo), `e2e/*` (rotas de tela)
   - Cobre: CA-05
@@ -102,3 +102,4 @@
 
 ## Backlog
 <!-- Achados da simplify e da revisão que ficam fora do escopo desta spec. Um item por linha, com o motivo. -->
+- A navegação do cabeçalho mostra `~/menu`, mas a rota agora é `/cardapio`. Trocar é mudança de texto de tela (RN-01): fica para uma spec de copy.
